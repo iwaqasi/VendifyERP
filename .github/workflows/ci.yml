@@ -164,7 +164,8 @@ jobs:
           key: ${{ secrets.SITEGROUND_SSH_KEY }}
           script: |
             set -e
-            cd "${{ secrets.SITEGROUND_PATH }}"
+            TARGET_PATH="${{ secrets.SITEGROUND_PATH }}"
+            cd "${TARGET_PATH/#\~/$HOME}"
 
             PHP_BIN="php"
             for p in /usr/local/bin/php8.3 /usr/local/bin/php8.2; do
