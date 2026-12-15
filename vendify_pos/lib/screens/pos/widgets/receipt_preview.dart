@@ -49,6 +49,7 @@ class _ReceiptPreviewState extends State<ReceiptPreview> {
   String _receiptFooter = 'Thank you for your purchase!';
   String _businessName = 'VendifyERP';
   bool _isLoading = true;
+  bool _isPrinting = false;
   final PrintService _printService = PrintService();
 
   @override
@@ -171,9 +172,18 @@ class _ReceiptPreviewState extends State<ReceiptPreview> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: ElevatedButton.icon(
-                          onPressed: _printReceipt,
-                          icon: const Icon(Icons.print, size: 18),
-                          label: const Text('Print'),
+                          onPressed: _isPrinting ? null : _printReceipt,
+                          icon: _isPrinting
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Icon(Icons.print, size: 18),
+                          label: Text(_isPrinting ? 'Printing...' : 'Print'),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppTheme.primary,
                             foregroundColor: Colors.white,
@@ -183,7 +193,24 @@ class _ReceiptPreviewState extends State<ReceiptPreview> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.check_circle_outline, size: 18),
+                      label: const Text(
+                        'Done / New Sale',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.success,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 13),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
                   // Print settings link
                   TextButton.icon(
                     onPressed: _openPrintSettings,
@@ -653,6 +680,8 @@ class _ReceiptPreviewState extends State<ReceiptPreview> {
   }
 
   void _printReceipt() async {
+    if (_isPrinting) return;
+    setState(() => _isPrinting = true);
     try {
       await _printService.printReceipt(
         businessName: _businessName,
@@ -699,6 +728,10 @@ class _ReceiptPreviewState extends State<ReceiptPreview> {
             backgroundColor: AppTheme.error,
           ),
         );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isPrinting = false);
       }
     }
   }

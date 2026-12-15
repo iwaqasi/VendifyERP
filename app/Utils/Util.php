@@ -809,7 +809,7 @@ class Util
             }
 
             if ($for_dropdown) {
-                $waiters = $waiters->select('id', DB::raw('CONCAT(COALESCE(first_name, ""), " ", COALESCE(last_name, "")) as full_name'))->get()->pluck('full_name', 'id');
+                $waiters = $waiters->select('id', DB::raw("CONCAT(COALESCE(first_name, ''), ' ', COALESCE(last_name, '')) as full_name"))->get()->pluck('full_name', 'id');
             } else {
                 $waiters = $waiters->get();
             }

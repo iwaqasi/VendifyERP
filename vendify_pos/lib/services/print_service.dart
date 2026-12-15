@@ -216,11 +216,16 @@ class PrintService {
     pw.Font fontMono;
 
     try {
-      font = await PdfGoogleFonts.notoSansRegular();
-      fontBold = await PdfGoogleFonts.notoSansBold();
-      fontMono = await PdfGoogleFonts.notoSansMonoRegular();
+      final loadedFonts = await Future.wait([
+        PdfGoogleFonts.notoSansRegular(),
+        PdfGoogleFonts.notoSansBold(),
+        PdfGoogleFonts.notoSansMonoRegular(),
+      ]).timeout(const Duration(seconds: 4));
+      font = loadedFonts[0];
+      fontBold = loadedFonts[1];
+      fontMono = loadedFonts[2];
     } catch (_) {
-      // Offline fallback: Use built-in standard PDF fonts when offline
+      // Offline / slow network fallback: Use built-in standard PDF fonts immediately
       font = pw.Font.helvetica();
       fontBold = pw.Font.helveticaBold();
       fontMono = pw.Font.courier();

@@ -10,6 +10,7 @@ import 'package:vendify_pos/services/pos_service.dart';
 import 'package:vendify_pos/screens/pos/pos_layout_router.dart';
 import 'package:vendify_pos/screens/pos/widgets/receipt_preview.dart';
 import 'package:vendify_pos/providers/sync_provider.dart';
+import 'package:vendify_pos/providers/cart_provider.dart';
 
 class PaymentScreen extends ConsumerStatefulWidget {
   final List<CartItem> cartItems;
@@ -321,6 +322,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       );
 
       if (result['success'] == true) {
+        ref.read(cartProvider.notifier).clear();
         if (result['offline'] == true) {
           ref.read(syncProvider.notifier).refreshQueue();
         }
@@ -399,7 +401,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       
       _showError(errorMsg);
     } finally {
-      setState(() => _isProcessing = false);
+      if (mounted) {
+        setState(() => _isProcessing = false);
+      }
     }
   }
 

@@ -3044,7 +3044,7 @@ class ReportController extends Controller
             'transaction_sell_lines.line_discount_amount',
             'transaction_sell_lines.item_tax',
             'transaction_sell_lines.unit_price_inc_tax',
-            DB::raw('CONCAT(COALESCE(ss.first_name, ""), COALESCE(ss.last_name, "")) as service_staff')
+            DB::raw("CONCAT(COALESCE(ss.first_name, ''), ' ', COALESCE(ss.last_name, '')) as service_staff")
         );
 
         $datatable = Datatables::of($query)

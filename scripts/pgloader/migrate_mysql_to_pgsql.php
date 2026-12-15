@@ -322,8 +322,11 @@ if ($dumpSchemaPath) {
 }
 
 if ($schemaOnly && ! $doMigrate) {
-    // Also apply schema to target DB if requested
-    $pgsql->exec("DROP SCHEMA public CASCADE; CREATE SCHEMA public;");
+    // Drop existing tables in public schema safely (works on managed Postgres like SiteGround without DROP SCHEMA privilege)
+    $existingTables = $pgsql->query("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")->fetchAll(PDO::FETCH_COLUMN);
+    foreach ($existingTables as $et) {
+        $pgsql->exec('DROP TABLE IF EXISTS "' . str_replace('"', '""', $et) . '" CASCADE;');
+    }
     foreach ($ddlStatements as $stmt) {
         if (str_starts_with(trim($stmt), '--')) {
             continue;
@@ -343,7 +346,10 @@ if (! $doMigrate) {
 }
 
 echo "\n=== Applying Schema to PostgreSQL ({$pgsqlDb}) ===\n";
-$pgsql->exec("DROP SCHEMA public CASCADE; CREATE SCHEMA public;");
+$existingTables = $pgsql->query("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")->fetchAll(PDO::FETCH_COLUMN);
+foreach ($existingTables as $et) {
+    $pgsql->exec('DROP TABLE IF EXISTS "' . str_replace('"', '""', $et) . '" CASCADE;');
+}
 foreach ($ddlStatements as $stmt) {
     if (str_starts_with(trim($stmt), '--')) {
         continue;

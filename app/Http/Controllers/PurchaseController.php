@@ -903,7 +903,7 @@ class PurchaseController extends Controller
             })
                         ->select(
                             'contacts.id',
-                            DB::raw('IF(name="", supplier_business_name, name) as text'),
+                            DB::raw("CASE WHEN name = '' OR name IS NULL THEN supplier_business_name ELSE name END as text"),
                             'supplier_business_name as business_name',
                             'contacts.mobile',
                             'contacts.address_line_1',
