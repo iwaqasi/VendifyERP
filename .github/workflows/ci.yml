@@ -242,5 +242,19 @@ jobs:
 
       - name: Post-deploy production health check
         run: |
-          sleep 2
-          curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors https://erp.arksoftsolutions.com/api/v1/health | grep -q '"status":"ok"'
+          ssh -i ~/.ssh/siteground_key -p "${{ secrets.SITEGROUND_PORT }}" -o StrictHostKeyChecking=no \
+            "${{ secrets.SITEGROUND_USER }}@${{ secrets.SITEGROUND_HOST }}" << 'EOF'
+            set -e
+            TARGET_PATH="${{ secrets.SITEGROUND_PATH }}"
+            cd "${TARGET_PATH/#\~/$HOME}"
+            HEALTH_JSON=$(php -r '
+              require "vendor/autoload.php";
+              $app = require_once "bootstrap/app.php";
+              $kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
+              $response = $kernel->handle(Illuminate\Http\Request::create("/api/v1/health", "GET"));
+              echo $response->getContent();
+              exit($response->getStatusCode() === 200 ? 0 : 1);
+            ')
+            echo "Health response: $HEALTH_JSON"
+            echo "$HEALTH_JSON" | grep -q '"status":"ok"'
+          EOF
