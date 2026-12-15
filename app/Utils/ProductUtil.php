@@ -781,7 +781,7 @@ class ProductUtil extends Util
             'u.short_name as unit',
             'p.sku'
         )->whereNull('tsl.parent_sell_line_id')
-                        ->groupBy('tsl.product_id')
+                        ->groupBy('tsl.product_id', 'p.name', 'u.short_name', 'p.sku')
                         ->orderBy('total_unit_sold', 'desc')
                         ->get();
 
@@ -1855,19 +1855,19 @@ class ProductUtil extends Util
                   JOIN purchase_lines AS pl ON transactions.id=pl.transaction_id
                   WHERE (transactions.status='received' OR transactions.type='purchase_return')  AND transactions.location_id=vld.location_id 
                   AND (pl.variation_id=variations.id)) as stock_price"),
-            DB::raw('COALESCE(SUM(vld.qty_available), (
+            DB::raw("COALESCE(SUM(vld.qty_available), (
                 SELECT COALESCE(SUM(qty_change), 0) FROM (
-                    SELECT CASE WHEN t.type = "sell" THEN -1 * tsl.quantity ELSE tsl.quantity END AS qty_change
+                    SELECT CASE WHEN t.type = 'sell' THEN -1 * tsl.quantity ELSE tsl.quantity END AS qty_change
                     FROM transaction_sell_lines tsl
                     JOIN transactions t ON tsl.transaction_id = t.id
-                    WHERE tsl.variation_id = variations.id AND t.is_quotation = 0 AND t.type = "sell"
+                    WHERE tsl.variation_id = variations.id AND t.is_quotation = 0 AND t.type = 'sell'
                     UNION ALL
-                    SELECT CASE WHEN t.type = "purchase" THEN pl.quantity ELSE -1 * pl.quantity END AS qty_change
+                    SELECT CASE WHEN t.type = 'purchase' THEN pl.quantity ELSE -1 * pl.quantity END AS qty_change
                     FROM purchase_lines pl
                     JOIN transactions t ON pl.transaction_id = t.id
-                    WHERE pl.variation_id = variations.id AND t.status = "received"
+                    WHERE pl.variation_id = variations.id AND t.status = 'received'
                 ) AS stock_calc
-            )) as stock'),
+            )) as stock"),
             'variations.sub_sku as sku',
             'p.name as product',
             'p.type',
@@ -1886,7 +1886,16 @@ class ProductUtil extends Util
             'p.product_custom_field2',
             'p.product_custom_field3',
             'p.product_custom_field4'
-        )->groupBy('variations.id', 'vld.location_id');
+        )->groupBy(
+            'variations.id',
+            'vld.location_id',
+            'p.id',
+            'units.short_name',
+            'pv.name',
+            'l.id',
+            'l.name',
+            'c.name'
+        );
 
         if (isset($filters['show_manufacturing_data']) && $filters['show_manufacturing_data']) {
             $pl_query_string = $this->get_pl_quantity_sum_string('PL');
@@ -2425,7 +2434,17 @@ class ProductUtil extends Util
             'variation_location_details.qty_available as stock',
             'u.short_name as unit'
         )
-                ->groupBy('variation_location_details.id')
+                ->groupBy(
+                    'variation_location_details.id',
+                    'p.name',
+                    'p.type',
+                    'p.sku',
+                    'pv.name',
+                    'v.name',
+                    'v.sub_sku',
+                    'l.name',
+                    'u.short_name'
+                )
                 ->orderBy('stock', 'asc');
 
         return $products;

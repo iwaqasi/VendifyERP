@@ -258,7 +258,7 @@ class RepairUtil extends Util
                         ->select(DB::raw("CONCAT(COALESCE(surname, ''),' ',COALESCE(first_name, ''),' ',COALESCE(last_name,'')) as service_staff"),
                             DB::raw('COUNT(repair_job_sheets.id) as total_job_sheets')
                         )
-                        ->groupBy('repair_job_sheets.service_staff')
+                        ->groupBy('repair_job_sheets.service_staff', 'users.surname', 'users.first_name', 'users.last_name')
                         ->get();
 
         return $job_sheets_by_service_staff;
@@ -276,7 +276,7 @@ class RepairUtil extends Util
                                 DB::raw('COUNT(repair_job_sheets.id) as job_sheets_brands')
                             )
                             ->limit(5)
-                            ->groupBy('brands.id')
+                            ->groupBy('brands.id', 'brands.name')
                             ->orderBy('job_sheets_brands', 'desc')
                             ->get();
 
@@ -324,7 +324,7 @@ class RepairUtil extends Util
                                 DB::raw('COUNT(repair_job_sheets.id) as job_sheet_devices')
                             )
                             ->limit(5)
-                            ->groupBy('CAT.id')
+                            ->groupBy('CAT.id', 'CAT.name')
                             ->orderBy('job_sheet_devices', 'desc')
                             ->get();
 
@@ -362,7 +362,7 @@ class RepairUtil extends Util
                                 'CAT.name as device'
                             )
                             ->limit(5)
-                            ->groupBy('RDM.id')
+                            ->groupBy('RDM.id', 'RDM.name', 'brands.name', 'CAT.name')
                             ->orderBy('job_sheet_models', 'desc')
                             ->get();
 

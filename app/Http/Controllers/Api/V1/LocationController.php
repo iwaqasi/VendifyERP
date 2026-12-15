@@ -67,12 +67,13 @@ class LocationController extends BaseApiController
             ->join('variations', 'variation_location_details.variation_id', '=', 'variations.id')
             ->join('product_variations', 'variations.product_variation_id', '=', 'product_variations.id')
             ->join('business_locations', 'variation_location_details.location_id', '=', 'business_locations.id')
+            ->where('business_locations.business_id', $business_id)
             ->where('product_variations.product_id', $productId)
             ->select(
                 'variation_location_details.location_id',
                 'business_locations.name as location_name',
                 'variations.name as variation_name',
-                'variation_location_details.quantity',
+                'variation_location_details.qty_available as quantity',
                 'variation_location_details.qty_available as stock_available'
             )
             ->get();
@@ -96,12 +97,35 @@ class LocationController extends BaseApiController
         ]);
 
         $business_id = $this->getBusinessId($request);
+        $fromLocationId = (int) $request->input('from_location_id');
+        $toLocationId = (int) $request->input('to_location_id');
+
+        // Verify both locations belong to the authenticated tenant (IDOR protection)
+        $ownedLocationCount = DB::table('business_locations')
+            ->where('business_id', $business_id)
+            ->whereIn('id', [$fromLocationId, $toLocationId])
+            ->count();
+
+        if ($ownedLocationCount !== 2) {
+            return $this->errorResponse('Source or destination location not found for this business.', 422);
+        }
+
+        // Verify all products belong to the authenticated tenant
+        $productIds = collect($request->input('products'))->pluck('product_id')->unique()->values();
+        $ownedProductCount = DB::table('products')
+            ->where('business_id', $business_id)
+            ->whereIn('id', $productIds)
+            ->count();
+
+        if ($ownedProductCount !== $productIds->count()) {
+            return $this->errorResponse('One or more products were not found for this business.', 422);
+        }
 
         // Check sufficient stock at source location
         foreach ($request->input('products') as $product) {
-            $stock = DB::table('variation_location_details')
+            $stock = (float) DB::table('variation_location_details')
                 ->where('variation_id', $product['variation_id'])
-                ->where('location_id', $request->input('from_location_id'))
+                ->where('location_id', $fromLocationId)
                 ->value('qty_available');
 
             if ($stock < $product['quantity']) {
@@ -109,72 +133,81 @@ class LocationController extends BaseApiController
             }
         }
 
-        // Generate transfer reference
-        $refNo = 'TRF-' . str_pad(
-            DB::table('stock_transfers')->where('business_id', $business_id)->count() + 1,
-            5, '0', STR_PAD_LEFT
-        );
+        $result = DB::transaction(function () use ($request, $business_id, $fromLocationId, $toLocationId) {
+            // Generate transfer reference
+            $refNo = 'TRF-' . str_pad(
+                DB::table('stock_transfers')->where('business_id', $business_id)->count() + 1,
+                5, '0', STR_PAD_LEFT
+            );
 
-        // Create transfer record
-        $transferId = DB::table('stock_transfers')->insertGetId([
-            'business_id' => $business_id,
-            'reference_no' => $refNo,
-            'location_id' => $request->input('from_location_id'),
-            'transfer_location_id' => $request->input('to_location_id'),
-            'status' => 'completed',
-            'total_amount' => 0,
-            'shipping_charges' => $request->input('shipping_charges', 0),
-            'additional_notes' => $request->input('notes'),
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+            // Create transfer record
+            $transferId = DB::table('stock_transfers')->insertGetId([
+                'business_id' => $business_id,
+                'reference_no' => $refNo,
+                'location_id' => $fromLocationId,
+                'transfer_location_id' => $toLocationId,
+                'status' => 'completed',
+                'total_amount' => 0,
+                'shipping_charges' => $request->input('shipping_charges', 0),
+                'additional_notes' => $request->input('notes'),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
 
-        // Transfer each product
-        foreach ($request->input('products') as $product) {
-            // Deduct from source location
-            DB::table('variation_location_details')
-                ->where('variation_id', $product['variation_id'])
-                ->where('location_id', $request->input('from_location_id'))
-                ->decrement('stock_available', $product['quantity']);
-
-            // Add to destination location
-            $existing = DB::table('variation_location_details')
-                ->where('variation_id', $product['variation_id'])
-                ->where('location_id', $request->input('to_location_id'))
-                ->first();
-
-            if ($existing) {
+            // Transfer each product
+            foreach ($request->input('products') as $product) {
+                // Deduct from source location
                 DB::table('variation_location_details')
                     ->where('variation_id', $product['variation_id'])
-                    ->where('location_id', $request->input('to_location_id'))
-                    ->increment('qty_available', $product['quantity']);
-            } else {
-                DB::table('variation_location_details')->insert([
+                    ->where('location_id', $fromLocationId)
+                    ->decrement('qty_available', $product['quantity']);
+
+                // Add to destination location
+                $existing = DB::table('variation_location_details')
+                    ->where('variation_id', $product['variation_id'])
+                    ->where('location_id', $toLocationId)
+                    ->first();
+
+                if ($existing) {
+                    DB::table('variation_location_details')
+                        ->where('variation_id', $product['variation_id'])
+                        ->where('location_id', $toLocationId)
+                        ->increment('qty_available', $product['quantity']);
+                } else {
+                    $productVariationId = DB::table('variations')
+                        ->where('id', $product['variation_id'])
+                        ->value('product_variation_id');
+
+                    DB::table('variation_location_details')->insert([
+                        'product_id' => $product['product_id'],
+                        'product_variation_id' => $productVariationId,
+                        'variation_id' => $product['variation_id'],
+                        'location_id' => $toLocationId,
+                        'qty_available' => $product['quantity'],
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+
+                // Log transfer line
+                DB::table('stock_transfer_lines')->insert([
+                    'stock_transfer_id' => $transferId,
+                    'product_id' => $product['product_id'],
                     'variation_id' => $product['variation_id'],
-                    'location_id' => $request->input('to_location_id'),
-                    'quantity' => $product['quantity'],
-                    'qty_available' => $product['quantity'],
+                    'quantity_ordered' => $product['quantity'],
+                    'quantity_sent' => $product['quantity'],
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
             }
 
-            // Log transfer line
-            DB::table('stock_transfer_lines')->insert([
-                'stock_transfer_id' => $transferId,
-                'product_id' => $product['product_id'],
-                'variation_id' => $product['variation_id'],
-                'quantity_ordered' => $product['quantity'],
-                'quantity_sent' => $product['quantity'],
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-        }
+            return [
+                'transfer_id' => $transferId,
+                'reference_no' => $refNo,
+            ];
+        });
 
-        return $this->successResponse([
-            'transfer_id' => $transferId,
-            'reference_no' => $refNo,
-        ], 'Transfer completed successfully');
+        return $this->successResponse($result, 'Transfer completed successfully');
     }
 
     /**

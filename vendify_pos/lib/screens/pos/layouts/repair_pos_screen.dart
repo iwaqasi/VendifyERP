@@ -18,8 +18,7 @@ import 'package:vendify_pos/screens/pos/widgets/sync_center_dialog.dart';
 import 'package:vendify_pos/screens/pos/widgets/sync_status_badge.dart';
 import 'package:vendify_pos/screens/pos/widgets/diagnostics_dialog.dart';
 import 'package:vendify_pos/screens/pos/widgets/audit_trail_dialog.dart';
-import 'package:provider/provider.dart' as p;
-import 'package:vendify_pos/providers/locale_provider.dart';
+import 'package:vendify_pos/screens/pos/widgets/locale_toggle_button.dart';
 
 class RepairPosScreen extends ConsumerStatefulWidget {
   final String businessType;
@@ -562,28 +561,7 @@ class _RepairPosScreenState extends ConsumerState<RepairPosScreen> {
             tooltip: 'Audit Trail & Activity Logs',
           ),
           const SizedBox(width: 4),
-          p.Consumer<LocaleProvider>(
-            builder: (ctx, loc, _) => InkWell(
-              onTap: () => loc.toggleLocale(),
-              borderRadius: BorderRadius.circular(6),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppTheme.surfaceLight,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: AppTheme.border),
-                ),
-                child: Text(
-                  loc.isRtl ? 'English' : 'عربي',
-                  style: const TextStyle(
-                    color: AppTheme.primary,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
-                  ),
-                ),
-              ),
-            ),
-          ),
+          const LocaleToggleButton(),
           const SizedBox(width: 4),
           IconButton(
             icon: const Icon(Icons.logout, color: AppTheme.textSecondary, size: 22),

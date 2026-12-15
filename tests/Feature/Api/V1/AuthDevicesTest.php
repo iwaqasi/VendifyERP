@@ -79,6 +79,20 @@ class AuthDevicesTest extends TestCase
     }
 
     /** @test */
+    public function a_passport_hex_token_session_can_be_revoked_remotely(): void
+    {
+        $hexId = bin2hex(random_bytes(40)); // 80-char Passport token ID
+        $token = $this->createDeviceToken('Lost Hex Terminal', null, $hexId);
+
+        $this->actingAsPosUser()
+            ->deleteJson('/api/v1/auth/devices/'.$token->id)
+            ->assertOk()
+            ->assertJsonPath('success', true);
+
+        $this->assertTrue((bool) $token->fresh()->revoked);
+    }
+
+    /** @test */
     public function a_user_cannot_revoke_another_users_session(): void
     {
         $foreign = User::create([
@@ -123,10 +137,10 @@ class AuthDevicesTest extends TestCase
         }
     }
 
-    private function createDeviceToken(string $name, ?int $userId = null): Token
+    private function createDeviceToken(string $name, ?int $userId = null, ?string $tokenId = null): Token
     {
         $token = (new Token)->forceFill([
-            'id' => (string) Str::uuid(),
+            'id' => $tokenId ?? (string) Str::uuid(),
             'user_id' => $userId ?? $this->posUser->id,
             'client_id' => Client::where('personal_access_client', true)->first()->id,
             'name' => $name,

@@ -1,0 +1,31 @@
+-- VendifyERP MySQL -> PostgreSQL data migration script for pgloader
+-- Usage (after installing PostgreSQL + pgloader):
+--   createdb vendify_erp
+--   pgloader scripts/pgloader/vendify.load
+--
+-- Replace credentials/host below with your local or staging values before running.
+
+LOAD DATABASE
+     FROM mysql://root:YOUR_MYSQL_PASS@127.0.0.1:3306/ultimatepos
+     INTO postgresql://postgres:YOUR_PGSQL_PASS@127.0.0.1:5432/vendify_erp
+
+ WITH include drop, create tables, create indexes, reset sequences,
+      workers = 4, concurrency = 2,
+      multiple readers per thread, rows per range = 50000
+
+  SET PostgreSQL PARAMETERS
+      maintenance_work_mem to '256MB',
+      work_mem to '32MB',
+      search_path to 'public'
+
+ CAST type datetime to timestamptz
+           drop default drop not null using zero-dates-to-null,
+      type date drop not null drop default using zero-dates-to-null,
+      type timestamp to timestamptz
+           drop default drop not null using zero-dates-to-null,
+      -- Keep tinyint(1) as smallint initially so legacy UltimatePOS queries
+      -- comparing `is_active = 1` / `enable_stock = 1` continue working cleanly.
+      type tinyint when (= 1 precision) to smallint drop typemod
+
+ BEFORE LOAD DO
+   $$ CREATE SCHEMA IF NOT EXISTS public; $$;

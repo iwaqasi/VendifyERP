@@ -33,9 +33,9 @@ class CreateSaleRequest extends FormRequest
             'products.*.discount'     => 'nullable|numeric|min:0',
             'products.*.tax_id'       => 'nullable|integer',
             'products.*.service_staff_id' => 'nullable|integer',
-            'payments'                => 'nullable|array',
-            'payments.*.amount'       => 'required_with:payments|numeric|min:0',
-            'payments.*.method'       => 'required_with:payments|string|in:cash,card,knet,mada,apple_pay,stc_pay,cheque,bank_transfer,other,custom_pay_1,custom_pay_2,custom_pay_3',
+            'payments'                => 'required|array|min:1',
+            'payments.*.amount'       => 'required|numeric|min:0.01',
+            'payments.*.method'       => 'required|string|in:cash,card,knet,mada,apple_pay,stc_pay,cheque,bank_transfer,other,custom_pay_1,custom_pay_2,custom_pay_3',
             'discount_amount'         => 'nullable|numeric|min:0',
             'discount_type'           => 'nullable|string|in:fixed,percentage',
             'shipping_charges'        => 'nullable|numeric|min:0',
@@ -44,6 +44,8 @@ class CreateSaleRequest extends FormRequest
             'tip_payment_method'      => 'nullable|string',
             'appointment_id'          => 'nullable|integer',
             'res_waiter_id'           => 'nullable|integer',
+            'types_of_service_id'     => 'nullable|integer',
+            'table_id'                => 'nullable|integer',
         ];
     }
 

@@ -1,0 +1,27 @@
+{
+  "name": "nwidart/laravel-menus",
+  "description": "VendifyERP internalized Laravel Menu management (MIT, forked from nwidart/laravel-menus)",
+  "license": "MIT",
+  "require": {
+    "php": "^8.1",
+    "illuminate/support": "^10.0 || ^11.0 || ^12.0",
+    "illuminate/config": "^10.0 || ^11.0 || ^12.0",
+    "illuminate/view": "^10.0 || ^11.0 || ^12.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "Nwidart\\Menus\\": "src"
+    }
+  },
+  "extra": {
+    "laravel": {
+      "providers": [
+        "Nwidart\\Menus\\MenusServiceProvider"
+      ],
+      "aliases": {
+        "Menu": "Nwidart\\Menus\\Facades\\Menu"
+      }
+    }
+  },
+  "minimum-stability": "stable"
+}

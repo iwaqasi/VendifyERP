@@ -1,13 +1,15 @@
 import 'package:flutter/foundation.dart';
 
 class ApiConfig {
+  static const String envBaseUrl = String.fromEnvironment('API_BASE_URL');
+  static bool get hasEnvBaseUrl => envBaseUrl.isNotEmpty;
+
   // The API base URL can be supplied at build time via --dart-define, e.g.:
   //   flutter build --dart-define=API_BASE_URL=https://erp.example.com/api
   // When running on web, it automatically detects the current browser host origin.
   static String get baseUrl {
-    const envUrl = String.fromEnvironment('API_BASE_URL');
-    if (envUrl.isNotEmpty) {
-      return envUrl;
+    if (hasEnvBaseUrl) {
+      return envBaseUrl;
     }
     if (kIsWeb) {
       final origin = Uri.base.origin;
@@ -18,8 +20,8 @@ class ApiConfig {
     return 'http://10.0.2.2:8000/api';
   }
 
-  static const String appVersion = '1.2.1';
-  static const String appBuild = '4';
+  static const String appVersion = '2.0.0';
+  static const String appBuild = '5';
 
   static String get downloadApkUrl {
     if (kIsWeb) {

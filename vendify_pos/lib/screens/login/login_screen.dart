@@ -307,7 +307,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Text(
-                      'v${ApiConfig.appVersion}',
+                      'v${ApiConfig.appVersion} (Build ${ApiConfig.appBuild})',
                       style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
                     ),
                     const Text(' • ', style: TextStyle(color: AppTheme.textMuted)),

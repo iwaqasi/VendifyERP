@@ -45,7 +45,7 @@ VendifyERP is a comprehensive Enterprise Resource Planning system built on Larav
 - **POS Frontend:** Flutter (Dart) — VendifyPOS desktop/mobile app
 - **Web Admin:** Blade templates with jQuery, DataTables, Select2
 - **Database:** MySQL
-- **Authentication:** Laravel Sanctum (token-based API auth) + PIN-based POS login
+- **Authentication:** Laravel Passport (OAuth2 Bearer token API auth) + PIN-based POS login
 - **Role-Based Access:** Spatie Permission package with 100+ granular permissions
 - **CMS Frontend:** Flutter (Dart) — VendifyCMS web application (planned)
 
@@ -305,7 +305,7 @@ A complete standalone **Flutter POS application** that connects to the Laravel b
 - **PIN-Based Quick Login** — 4-digit PIN for cashiers/service staff
 - **Business Selection** — Multi-business dropdown (if user belongs to multiple businesses)
 - **Business Type Selection** — On first login, select the business type which configures the POS layout
-- **Token-Based Auth** — Laravel Sanctum tokens with automatic refresh
+- **Token-Based Auth** — Laravel Passport Bearer tokens with expiry, device management, and refresh
 - **Location Auto-Selection** — Automatically selects the user's default location
 
 ### 8.2 Adaptive POS Layouts by Business Type

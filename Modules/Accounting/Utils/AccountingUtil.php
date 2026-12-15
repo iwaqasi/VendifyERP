@@ -12,7 +12,7 @@ use Modules\Accounting\Entities\AccountingAccountsTransaction;
 class AccountingUtil extends Util
 {
     public function balanceFormula($accounting_accounts_alias = 'accounting_accounts',
-                                 $accounting_account_transaction_alias = 'AAT')
+                                 $accounting_account_transaction_alias = 'aat')
     {
         return "SUM( IF(
             ($accounting_accounts_alias.account_primary_type='asset' AND $accounting_account_transaction_alias.type='debit')

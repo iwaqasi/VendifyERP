@@ -1,14 +1,12 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vendify_pos/config/theme.dart';
 import 'package:vendify_pos/config/api_config.dart';
 import 'package:vendify_pos/providers/theme_provider.dart';
 import 'package:vendify_pos/providers/locale_provider.dart';
 import 'package:vendify_pos/screens/login/pin_screen.dart';
-
-import 'package:flutter_riverpod/flutter_riverpod.dart' hide ChangeNotifierProvider;
 import 'package:vendify_pos/providers/api_provider.dart';
 import 'package:vendify_pos/services/logger_service.dart';
 import 'package:vendify_pos/config/navigation.dart';
@@ -23,44 +21,41 @@ void main() async {
   final container = ProviderContainer();
   final apiService = container.read(apiProvider);
   
-  // Force update the base URL from config (clears old cached URL)
+  // Only override the saved base URL when API_BASE_URL is explicitly supplied
+  // via --dart-define; otherwise preserve any user-configured URL from Settings.
   final savedUrl = await apiService.loadBaseUrl();
-  
-  // If saved URL doesn't match config, force update
-  if (savedUrl != ApiConfig.baseUrl) {
-    await apiService.saveBaseUrl(ApiConfig.baseUrl);
+  final effectiveBaseUrl = ApiConfig.hasEnvBaseUrl
+      ? ApiConfig.baseUrl
+      : (savedUrl != null && savedUrl.isNotEmpty ? savedUrl : ApiConfig.baseUrl);
+
+  if (savedUrl != effectiveBaseUrl) {
+    await apiService.saveBaseUrl(effectiveBaseUrl);
   }
-  
-  apiService.init(baseUrl: ApiConfig.baseUrl);
+
+  apiService.init(baseUrl: effectiveBaseUrl);
   await apiService.loadToken();
 
   runApp(
     UncontrolledProviderScope(
       container: container,
-      child: MultiProvider(
-        providers: [
-          ChangeNotifierProvider(create: (_) => ThemeProvider()),
-          ChangeNotifierProvider(create: (_) => LocaleProvider()),
-        ],
-        child: const VendifyPosApp(),
-      ),
+      child: const VendifyPosApp(),
     ),
   );
 }
 
-class VendifyPosApp extends StatelessWidget {
+class VendifyPosApp extends ConsumerWidget {
   const VendifyPosApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final themeProvider = context.watch<ThemeProvider>();
-    final localeProvider = context.watch<LocaleProvider>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeState = ref.watch(themeProvider);
+    final localeState = ref.watch(localeProvider);
 
     return MaterialApp(
       navigatorKey: navigatorKey,
       title: 'Vendify',
       debugShowCheckedModeBanner: false,
-      locale: localeProvider.locale,
+      locale: localeState.locale,
       supportedLocales: const [
         Locale('en', 'US'),
         Locale('ar', 'SA'),
@@ -72,7 +67,7 @@ class VendifyPosApp extends StatelessWidget {
       ],
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: themeProvider.flutterThemeMode,
+      themeMode: themeState.flutterThemeMode,
       home: const PinScreen(),
     );
   }

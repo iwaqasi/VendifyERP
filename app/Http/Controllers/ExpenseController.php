@@ -60,14 +60,14 @@ class ExpenseController extends Controller
                             'bl.id'
                         )
                         ->leftJoin('tax_rates as tr', 'transactions.tax_id', '=', 'tr.id')
-                        ->leftJoin('users AS U', 'transactions.expense_for', '=', 'U.id')
-                        ->leftJoin('users AS usr', 'transactions.created_by', '=', 'usr.id')
-                        ->leftJoin('contacts AS c', 'transactions.contact_id', '=', 'c.id')
+                        ->leftJoin('users as u', 'transactions.expense_for', '=', 'u.id')
+                        ->leftJoin('users as usr', 'transactions.created_by', '=', 'usr.id')
+                        ->leftJoin('contacts as c', 'transactions.contact_id', '=', 'c.id')
                         ->leftJoin(
-                            'transaction_payments AS TP',
+                            'transaction_payments as tp',
                             'transactions.id',
                             '=',
-                            'TP.transaction_id'
+                            'tp.transaction_id'
                         )
                         ->where('transactions.business_id', $business_id)
                         ->whereIn('transactions.type', ['expense', 'expense_refund'])
@@ -88,9 +88,9 @@ class ExpenseController extends Controller
                             'transactions.recur_repetitions',
                             'transactions.subscription_repeat_on',
                             'bl.name as location_name',
-                            DB::raw("CONCAT(COALESCE(U.surname, ''),' ',COALESCE(U.first_name, ''),' ',COALESCE(U.last_name,'')) as expense_for"),
+                            DB::raw("CONCAT(COALESCE(u.surname, ''),' ',COALESCE(u.first_name, ''),' ',COALESCE(u.last_name,'')) as expense_for"),
                             DB::raw("CONCAT(tr.name ,' (', tr.amount ,' )') as tax"),
-                            DB::raw('SUM(TP.amount) as amount_paid'),
+                            DB::raw('SUM(tp.amount) as amount_paid'),
                             DB::raw("CONCAT(COALESCE(usr.surname, ''),' ',COALESCE(usr.first_name, ''),' ',COALESCE(usr.last_name,'')) as added_by"),
                             'transactions.recur_parent_id',
                             'c.name as contact_name',
@@ -99,7 +99,23 @@ class ExpenseController extends Controller
                             'transactions.type'
                         )
                         ->with(['recurring_parent'])
-                        ->groupBy('transactions.id');
+                        ->groupBy(
+                            'transactions.id',
+                            'ec.name',
+                            'esc.name',
+                            'bl.name',
+                            'u.surname',
+                            'u.first_name',
+                            'u.last_name',
+                            'tr.name',
+                            'tr.amount',
+                            'usr.surname',
+                            'usr.first_name',
+                            'usr.last_name',
+                            'c.name',
+                            'c.contact_id',
+                            'c.supplier_business_name'
+                        );
 
             //Add condition for expense for,used in sales representative expense report & list of expense
             if (request()->has('expense_for')) {

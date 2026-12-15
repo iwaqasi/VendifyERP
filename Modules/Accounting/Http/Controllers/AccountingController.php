@@ -40,15 +40,15 @@ class AccountingController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        $start_date = request()->get('start_date', session()->get('financial_year.start'));
-        $end_date = request()->get('end_date', session()->get('financial_year.end'));
+        $start_date = request()->get('start_date', session()->get('financial_year.start')) ?: now()->startOfYear()->toDateString();
+        $end_date = request()->get('end_date', session()->get('financial_year.end')) ?: now()->endOfYear()->toDateString();
         $balance_formula = $this->accountingUtil->balanceFormula();
 
-        $coa_overview = AccountingAccount::leftjoin('accounting_accounts_transactions as AAT',
-                                    'AAT.accounting_account_id', '=', 'accounting_accounts.id')
+        $coa_overview = AccountingAccount::leftjoin('accounting_accounts_transactions as aat',
+                                    'aat.accounting_account_id', '=', 'accounting_accounts.id')
                                 ->where('business_id', $business_id)
-                                ->whereDate('AAT.operation_date', '>=', $start_date)
-                                ->whereDate('AAT.operation_date', '<=', $end_date)
+                                ->whereDate('aat.operation_date', '>=', $start_date)
+                                ->whereDate('aat.operation_date', '<=', $end_date)
                                 ->select(
                                     DB::raw($balance_formula),
                                     'accounting_accounts.account_primary_type'
@@ -97,11 +97,11 @@ class AccountingController extends Controller
                                         })
                                         ->get();
 
-            $balances = AccountingAccount::leftjoin('accounting_accounts_transactions as AAT',
-                                        'AAT.accounting_account_id', '=', 'accounting_accounts.id')
+            $balances = AccountingAccount::leftjoin('accounting_accounts_transactions as aat',
+                                        'aat.accounting_account_id', '=', 'accounting_accounts.id')
                                 ->where('business_id', $business_id)
-                                ->whereDate('AAT.operation_date', '>=', $start_date)
-                                ->whereDate('AAT.operation_date', '<=', $end_date)
+                                ->whereDate('aat.operation_date', '>=', $start_date)
+                                ->whereDate('aat.operation_date', '<=', $end_date)
                                 ->select(
                                     DB::raw($balance_formula),
                                     'accounting_accounts.account_sub_type_id'

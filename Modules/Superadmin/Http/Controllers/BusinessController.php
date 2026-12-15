@@ -66,20 +66,30 @@ class BusinessController extends BaseController
                                     DB::raw("CONCAT(COALESCE(u.surname, ''), ' ', COALESCE(u.first_name, ''), ' ', COALESCE(u.last_name, '')) as owner_name"),
                                     'u.email as owner_email',
                                     'u.contact_number',
-                                    'bl.mobile',
-                                    'bl.alternate_number',
-                                    'bl.city',
-                                    'bl.state',
-                                    'bl.country',
-                                    'bl.landmark',
-                                    'bl.zip_code',
+                                    DB::raw('MAX(bl.mobile) as mobile'),
+                                    DB::raw('MAX(bl.alternate_number) as alternate_number'),
+                                    DB::raw('MAX(bl.city) as city'),
+                                    DB::raw('MAX(bl.state) as state'),
+                                    DB::raw('MAX(bl.country) as country'),
+                                    DB::raw('MAX(bl.landmark) as landmark'),
+                                    DB::raw('MAX(bl.zip_code) as zip_code'),
                                     'business.is_active',
-                                    's.start_date',
-                                    's.end_date',
-                                    'p.name as package_name',
+                                    DB::raw('MAX(s.start_date) as start_date'),
+                                    DB::raw('MAX(s.end_date) as end_date'),
+                                    DB::raw('MAX(p.name) as package_name'),
                                     'business.created_at',
                                     DB::raw("CONCAT(COALESCE(creator.surname, ''), ' ', COALESCE(creator.first_name, ''), ' ', COALESCE(creator.last_name, '')) as biz_creator")
-                                )->groupBy('business.id');
+                                )->groupBy(
+                                    'business.id',
+                                    'u.surname',
+                                    'u.first_name',
+                                    'u.last_name',
+                                    'u.email',
+                                    'u.contact_number',
+                                    'creator.surname',
+                                    'creator.first_name',
+                                    'creator.last_name'
+                                );
 
             if (! empty(request()->package_id)) {
                 $businesses->where('p.id', request()->package_id);

@@ -1,7 +1,6 @@
 import 'package:vendify_pos/providers/api_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vendify_pos/config/theme.dart';
@@ -134,7 +133,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final themeProvider = context.watch<ThemeProvider>();
+    final currentThemeProvider = ref.watch(themeProvider);
     final brightness = Theme.of(context).brightness;
     final isDark = brightness == Brightness.dark;
 
@@ -290,7 +289,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: 8),
           _buildThemeOption(
             context,
-            themeProvider: themeProvider,
+            themeProvider: currentThemeProvider,
             mode: ThemeModeOption.light,
             icon: Icons.light_mode,
             label: 'Light',
@@ -298,7 +297,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           _buildThemeOption(
             context,
-            themeProvider: themeProvider,
+            themeProvider: currentThemeProvider,
             mode: ThemeModeOption.dark,
             icon: Icons.dark_mode,
             label: 'Dark',
@@ -306,7 +305,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           _buildThemeOption(
             context,
-            themeProvider: themeProvider,
+            themeProvider: currentThemeProvider,
             mode: ThemeModeOption.system,
             icon: Icons.brightness_auto,
             label: 'System',

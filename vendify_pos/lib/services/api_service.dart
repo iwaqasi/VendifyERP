@@ -132,13 +132,24 @@ class ApiService {
 
   Future<void> saveToken(String token) async {
     _token = token;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('api_token', token);
-    if (!kIsWeb) {
-      try {
-        const storage = FlutterSecureStorage();
-        await storage.write(key: 'api_token', value: token);
-      } catch (_) {}
+    if (kIsWeb) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('api_token', token);
+      return;
+    }
+
+    try {
+      const storage = FlutterSecureStorage();
+      await storage.write(key: 'api_token', value: token);
+      // Ensure no plaintext copy remains in SharedPreferences on mobile/desktop.
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.containsKey('api_token')) {
+        await prefs.remove('api_token');
+      }
+    } catch (_) {
+      // Fallback only if platform secure storage is unavailable.
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('api_token', token);
     }
   }
 
@@ -152,11 +163,20 @@ class ApiService {
       const storage = FlutterSecureStorage();
       _token = await storage.read(key: 'api_token');
     } catch (_) {
-      // Fallback to SharedPreferences
+      // Fallback to SharedPreferences below
     }
     if (_token == null) {
       final prefs = await SharedPreferences.getInstance();
-      _token = prefs.getString('api_token');
+      final legacyToken = prefs.getString('api_token');
+      if (legacyToken != null) {
+        _token = legacyToken;
+        // One-time migration from plaintext SharedPreferences to secure storage.
+        try {
+          const storage = FlutterSecureStorage();
+          await storage.write(key: 'api_token', value: legacyToken);
+          await prefs.remove('api_token');
+        } catch (_) {}
+      }
     }
   }
 

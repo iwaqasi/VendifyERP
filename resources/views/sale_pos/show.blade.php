@@ -72,27 +72,27 @@
       </div>
       <div class="@if(!empty($export_custom_fields)) col-sm-3 @else col-sm-4 @endif">
         @if(!empty($sell->contact->supplier_business_name))
-          {{ $sell->contact->supplier_business_name }}<br>
+          {{ $sell->contact?->supplier_business_name }}<br>
         @endif
-        <b>{{ __('sale.customer_name') }}:</b> {{ $sell->contact->name }}<br>
+        <b>{{ __('sale.customer_name') }}:</b> {{ $sell->contact?->name ?? 'Walk-In Customer' }}<br>
         <b>{{ __('business.address') }}:</b><br>
         @if(!empty($sell->billing_address()))
           {{$sell->billing_address()}}
         @else
-          {!! $sell->contact->contact_address !!}
-          @if($sell->contact->mobile)
+          {!! $sell->contact?->contact_address ?? '' !!}
+          @if(!empty($sell->contact?->mobile))
           <br>
               {{__('contact.mobile')}}: {{ $sell->contact->mobile }}
           @endif
-          @if($sell->contact->alternate_number)
+          @if(!empty($sell->contact?->alternate_number))
           <br>
               {{__('contact.alternate_contact_number')}}: {{ $sell->contact->alternate_number }}
           @endif
-          @if($sell->contact->landline)
+          @if(!empty($sell->contact?->landline))
             <br>
               {{__('contact.landline')}}: {{ $sell->contact->landline }}
           @endif
-          @if($sell->contact->email)
+          @if(!empty($sell->contact?->email))
             <br>
               {{__('business.email')}}: {{ $sell->contact->email }}
           @endif

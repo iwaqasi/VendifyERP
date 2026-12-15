@@ -182,8 +182,12 @@ class AuthController extends BaseApiController
      */
     public function revokeDevice(Request $request, string $id): JsonResponse
     {
-        // Validate the ID is a valid token identifier (numeric or UUID).
-        if (! ctype_digit((string) $id) && ! preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $id)) {
+        // Validate the ID is a valid token identifier (numeric, UUID, or Passport 40-128 char hex).
+        if (
+            ! ctype_digit((string) $id)
+            && ! preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $id)
+            && ! preg_match('/^[0-9a-f]{40,128}$/i', $id)
+        ) {
             return $this->errorResponse('Invalid device session ID.', 422);
         }
 

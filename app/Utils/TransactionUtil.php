@@ -2696,8 +2696,8 @@ class TransactionUtil extends Util
                     ->where('transactions.type', 'ledger_discount')
                     ->where('transactions.status', 'final')
                     ->select(
-                        DB::raw('SUM(IF(sub_type="sell_discount", final_total, 0)) as total_sell_discount'),
-                        DB::raw('SUM(IF(sub_type="purchase_discount", final_total, 0)) as total_purchase_discount')
+                        DB::raw("SUM(IF(sub_type='sell_discount', final_total, 0)) as total_sell_discount"),
+                        DB::raw("SUM(IF(sub_type='purchase_discount', final_total, 0)) as total_purchase_discount")
                     );
 
         if (! empty($start_date) && ! empty($end_date)) {
@@ -2996,9 +2996,9 @@ class TransactionUtil extends Util
      */
     public function getSellsCurrentFy($business_id, $start, $end)
     {
-        $query = Transaction::leftjoin('transactions as SR', function ($join) {
-            $join->on('SR.return_parent_id', '=', 'transactions.id')
-                                    ->where('SR.type', 'sell_return');
+        $query = Transaction::leftjoin('transactions as sr', function ($join) {
+            $join->on('sr.return_parent_id', '=', 'transactions.id')
+                                    ->where('sr.type', 'sell_return');
         })
                             ->where('transactions.business_id', $business_id)
                             ->where('transactions.type', 'sell')
@@ -3012,9 +3012,9 @@ class TransactionUtil extends Util
         }
 
         $query->select(
-            DB::raw("DATE_FORMAT(transactions.transaction_date, '%m-%Y') as yearmonth"),
-            DB::raw('SUM( transactions.final_total - COALESCE(SR.final_total, 0)) as total_sells'),
-            DB::raw("DATE_FORMAT(transactions.transaction_date, '%Y-%m-%d') as date"),
+            DB::raw("DATE_FORMAT(date(transactions.transaction_date), '%m-%Y') as yearmonth"),
+            DB::raw('SUM( transactions.final_total - COALESCE(sr.final_total, 0)) as total_sells'),
+            DB::raw("DATE_FORMAT(date(transactions.transaction_date), '%Y-%m-%d') as date"),
             'transactions.location_id'
         )->groupBy('transactions.location_id')
         ->groupBy(DB::raw('date(transactions.transaction_date)'));
@@ -3077,7 +3077,7 @@ class TransactionUtil extends Util
                 DB::raw("SUM( IF(transactions.type='expense_refund', -1 * final_total, final_total) ) as total_expense"),
                 'ec.name as category'
             )
-                        ->groupBy('expense_category_id')
+                        ->groupBy('transactions.expense_category_id', 'ec.name')
                         ->get();
         } elseif ($type == 'total') {
             $expenses = $query->select(
@@ -3341,37 +3341,37 @@ class TransactionUtil extends Util
                 continue;
             }
 
-            $qty_sum_query = $this->get_pl_quantity_sum_string('PL');
+            $qty_sum_query = $this->get_pl_quantity_sum_string('pl');
 
             //Get purchase lines, only for products with enable stock.
-            $query = Transaction::join('purchase_lines AS PL', 'transactions.id', '=', 'PL.transaction_id')
+            $query = Transaction::join('purchase_lines as pl', 'transactions.id', '=', 'pl.transaction_id')
                 ->where('transactions.business_id', $business['id'])
                 ->where('transactions.location_id', $business['location_id'])
                 ->whereIn('transactions.type', ['purchase', 'purchase_transfer',
                     'opening_stock', 'production_purchase', ])
                 ->where('transactions.status', 'received')
-                ->whereRaw("( $qty_sum_query ) < PL.quantity")
-                ->where('PL.product_id', $line->product_id)
-                ->where('PL.variation_id', $line->variation_id);
+                ->whereRaw("( $qty_sum_query ) < pl.quantity")
+                ->where('pl.product_id', $line->product_id)
+                ->where('pl.variation_id', $line->variation_id);
 
             //If product expiry is enabled then check for on expiry conditions
             if ($stop_selling_expired && empty($purchase_line_id)) {
                 $stop_before = request()->session()->get('business')['stop_selling_before'];
                 $expiry_date = \Carbon::today()->addDays($stop_before)->toDateString();
                 $query->where(function ($q) use ($expiry_date) {
-                    $q->whereNull('PL.exp_date')
-                        ->orWhereRaw('PL.exp_date > ?', [$expiry_date]);
+                    $q->whereNull('pl.exp_date')
+                        ->orWhereRaw('pl.exp_date > ?', [$expiry_date]);
                 });
             }
 
             //If lot number present consider only lot number purchase line
             if (! empty($line->lot_no_line_id)) {
-                $query->where('PL.id', $line->lot_no_line_id);
+                $query->where('pl.id', $line->lot_no_line_id);
             }
 
             //If purchase_line_id is given consider only that purchase line
             if (! empty($purchase_line_id)) {
-                $query->where('PL.id', $purchase_line_id);
+                $query->where('pl.id', $purchase_line_id);
             }
 
             //Sort according to LIFO or FIFO
@@ -3382,12 +3382,12 @@ class TransactionUtil extends Util
             }
 
             $rows = $query->select(
-                'PL.id as purchase_lines_id',
-                DB::raw("(PL.quantity - ( $qty_sum_query )) AS quantity_available"),
-                'PL.quantity_sold as quantity_sold',
-                'PL.quantity_adjusted as quantity_adjusted',
-                'PL.quantity_returned as quantity_returned',
-                'PL.mfg_quantity_used as mfg_quantity_used',
+                'pl.id as purchase_lines_id',
+                DB::raw("(pl.quantity - ( $qty_sum_query )) AS quantity_available"),
+                'pl.quantity_sold as quantity_sold',
+                'pl.quantity_adjusted as quantity_adjusted',
+                'pl.quantity_returned as quantity_returned',
+                'pl.mfg_quantity_used as mfg_quantity_used',
                 'transactions.invoice_no'
                     )->get();
 
@@ -5024,22 +5024,22 @@ class TransactionUtil extends Util
     {
         $purchases = Transaction::leftJoin('contacts', 'transactions.contact_id', '=', 'contacts.id')
                     ->join(
-                        'business_locations AS BS',
+                        'business_locations as bs',
                         'transactions.location_id',
                         '=',
-                        'BS.id'
+                        'bs.id'
                     )
                     ->leftJoin(
-                        'transaction_payments AS TP',
+                        'transaction_payments as tp',
                         'transactions.id',
                         '=',
-                        'TP.transaction_id'
+                        'tp.transaction_id'
                     )
                     ->leftJoin(
-                        'transactions AS PR',
+                        'transactions as pr',
                         'transactions.id',
                         '=',
-                        'PR.return_parent_id'
+                        'pr.return_parent_id'
                     )
                     ->leftJoin('users as u', 'transactions.created_by', '=', 'u.id')
                     ->where('transactions.business_id', $business_id)
@@ -5054,22 +5054,32 @@ class TransactionUtil extends Util
                         'transactions.status',
                         'transactions.payment_status',
                         'transactions.final_total',
-                        'BS.name as location_name',
+                        'bs.name as location_name',
                         'transactions.pay_term_number',
                         'transactions.pay_term_type',
-                        'PR.id as return_transaction_id',
+                        'pr.id as return_transaction_id',
                         'transactions.custom_field_1',
                         'transactions.custom_field_2',
                         'transactions.custom_field_3',
                         'transactions.custom_field_4',
-                        DB::raw('SUM(TP.amount) as amount_paid'),
-                        DB::raw('(SELECT SUM(TP2.amount) FROM transaction_payments AS TP2 WHERE
-                        TP2.transaction_id=PR.id ) as return_paid'),
-                        DB::raw('COUNT(PR.id) as return_exists'),
-                        DB::raw('COALESCE(PR.final_total, 0) as amount_return'),
+                        DB::raw('SUM(tp.amount) as amount_paid'),
+                        DB::raw('(SELECT SUM(tp2.amount) FROM transaction_payments AS tp2 WHERE
+                        tp2.transaction_id=pr.id ) as return_paid'),
+                        DB::raw('COUNT(pr.id) as return_exists'),
+                        DB::raw('COALESCE(pr.final_total, 0) as amount_return'),
                         DB::raw("CONCAT(COALESCE(u.surname, ''),' ',COALESCE(u.first_name, ''),' ',COALESCE(u.last_name,'')) as added_by")
                     )
-                    ->groupBy('transactions.id');
+                    ->groupBy(
+                        'transactions.id',
+                        'contacts.name',
+                        'contacts.supplier_business_name',
+                        'bs.name',
+                        'pr.id',
+                        'pr.final_total',
+                        'u.surname',
+                        'u.first_name',
+                        'u.last_name'
+                    );
 
         return $purchases;
     }
@@ -5160,10 +5170,10 @@ class TransactionUtil extends Util
                 ->leftJoin('users as dp', 'transactions.delivery_person', '=', 'dp.id')
                 ->leftJoin('res_tables as tables', 'transactions.res_table_id', '=', 'tables.id')
                 ->leftJoin(
-                    'transactions AS SR',
+                    'transactions as sr',
                     'transactions.id',
                     '=',
-                    'SR.return_parent_id'
+                    'sr.return_parent_id'
                 )
                 ->leftJoin(
                     'types_of_services AS tos',
@@ -5220,16 +5230,16 @@ class TransactionUtil extends Util
                     'transactions.custom_field_2',
                     'transactions.custom_field_3',
                     'transactions.custom_field_4',
-                    DB::raw('DATE_FORMAT(transactions.transaction_date, "%Y/%m/%d") as sale_date'),
+                    DB::raw("DATE_FORMAT(transactions.transaction_date, '%Y/%m/%d') as sale_date"),
                     DB::raw("CONCAT(COALESCE(u.surname, ''),' ',COALESCE(u.first_name, ''),' ',COALESCE(u.last_name,'')) as added_by"),
-                    DB::raw('(SELECT SUM(IF(TP.is_return = 1,-1*TP.amount,TP.amount)) FROM transaction_payments AS TP WHERE
-                        TP.transaction_id=transactions.id) as total_paid'),
+                    DB::raw('(SELECT SUM(CASE WHEN tp.is_return = 1 THEN -1 * tp.amount ELSE tp.amount END) FROM transaction_payments AS tp WHERE
+                        tp.transaction_id=transactions.id) as total_paid'),
                     'bl.name as business_location',
-                    DB::raw('COUNT(SR.id) as return_exists'),
-                    DB::raw('(SELECT SUM(TP2.amount) FROM transaction_payments AS TP2 WHERE
-                        TP2.transaction_id=SR.id ) as return_paid'),
-                    DB::raw('COALESCE(SR.final_total, 0) as amount_return'),
-                    'SR.id as return_transaction_id',
+                    DB::raw('COUNT(sr.id) as return_exists'),
+                    DB::raw('(SELECT SUM(tp2.amount) FROM transaction_payments AS tp2 WHERE
+                        tp2.transaction_id=sr.id ) as return_paid'),
+                    DB::raw('COALESCE(sr.final_total, 0) as amount_return'),
+                    'sr.id as return_transaction_id',
                     'tos.name as types_of_service_name',
                     'transactions.service_custom_field_1',
                     DB::raw('COALESCE(tsl_agg.total_items, 0) as total_items'),

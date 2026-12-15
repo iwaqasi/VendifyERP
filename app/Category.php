@@ -117,7 +117,7 @@ class Category extends Model
         $categories = Category::where('business_id', $business_id)
                             ->where('parent_id', 0)
                             ->where('category_type', $type)
-                            ->select(DB::raw('IF(short_code IS NOT NULL, CONCAT(name, "-", short_code), name) as name'), 'id')
+                            ->select(DB::raw("IF(short_code IS NOT NULL, CONCAT(name, '-', short_code), name) as name"), 'id')
                             ->orderBy('name', 'asc')
                             ->get();
 

@@ -14,9 +14,12 @@ use App\Util;
 use App\Utils\TransactionUtil;
 use App\Events\SellCreatedOrModified;
 use App\Http\Requests\Api\V1\CreateSaleRequest;
+use App\Services\Pos\DailySalesReportService;
+use App\Services\Pos\SaleReturnService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 
 class SellController extends BaseApiController
 {
@@ -161,33 +164,7 @@ class SellController extends BaseApiController
 
         // NOTE: No request-body logging here. Sale payloads contain PII
         // (customers, orders, payments) and must never land in logs.
-
-        $request->validate([
-            'location_id' => 'required|integer',
-            'products' => 'required|array|min:1',
-            'products.*.product_id' => 'required|integer',
-            'products.*.variation_id' => 'required|integer',
-            'products.*.quantity' => 'required|numeric|min:0.01',
-            'products.*.unit_price' => 'nullable|numeric|min:0',
-            'products.*.discount' => 'nullable|numeric|min:0',
-            'products.*.tax_id' => 'nullable|integer',
-            'products.*.service_staff_id' => 'nullable|integer',
-            'payments' => 'required|array|min:1',
-            'payments.*.amount' => 'required|numeric|min:0.01',
-            'payments.*.method' => 'required|string',
-            'contact_id' => 'nullable|integer',
-            'discount_type' => 'nullable|in:fixed,percentage',
-            'discount_amount' => 'nullable|numeric|min:0',
-            'shipping_charges' => 'nullable|numeric|min:0',
-            'tip_amount' => 'nullable|numeric|min:0',
-            'tip_staff_id' => 'nullable|integer',
-            'tip_payment_method' => 'nullable|string',
-            'appointment_id' => 'nullable|integer',
-            'res_waiter_id' => 'nullable|integer',
-            'types_of_service_id' => 'nullable|integer',
-            'table_id' => 'nullable|integer',
-            'local_transaction_id' => 'nullable|string|max:64',
-        ]);
+        // Validation is enforced by CreateSaleRequest.
 
         DB::beginTransaction();
 
@@ -229,6 +206,11 @@ class SellController extends BaseApiController
 
                     return $this->errorResponse('Customer not found for this business.', 422);
                 }
+            } else {
+                // Default to the business's Walk-in Customer so backend views/reports always have a contact.
+                $contact = Contact::where('business_id', $business_id)
+                    ->where('is_default', 1)
+                    ->first();
             }
 
             if (! empty($request->types_of_service_id)) {
@@ -432,7 +414,7 @@ class SellController extends BaseApiController
                 'type' => 'sell',
                 'sub_type' => $request->input('sub_type'),
                 'status' => 'final',
-                'contact_id' => $request->contact_id,
+                'contact_id' => $contact?->id,
                 'invoice_no' => $invoice_no,
                 'ref_no' => $request->input('ref_no'),
                 'transaction_date' => now(),
@@ -492,13 +474,22 @@ class SellController extends BaseApiController
 
             // Create payment lines
             foreach ($request->payments as $payment) {
+                $rawAccount = $paymentAccountMap[$payment['method']] ?? null;
+                $accountId = null;
+                if (is_array($rawAccount)) {
+                    $candidate = $rawAccount['account'] ?? null;
+                    $accountId = is_numeric($candidate) ? (int) $candidate : null;
+                } elseif (is_numeric($rawAccount)) {
+                    $accountId = (int) $rawAccount;
+                }
+
                 TransactionPayment::create([
                     'transaction_id' => $transaction->id,
                     'business_id' => $business_id,
                     'amount' => $payment['amount'],
                     'method' => $payment['method'],
                     'payment_ref_no' => $payment['reference'] ?? null,
-                    'account_id' => $paymentAccountMap[$payment['method']] ?? null,
+                    'account_id' => $accountId,
                     'created_by' => $user_id,
                     'paid_on' => now(),
                 ]);
@@ -771,43 +762,15 @@ class SellController extends BaseApiController
     /**
      * Get daily sales summary
      */
-    public function dailySummary(Request $request)
+    public function dailySummary(Request $request, DailySalesReportService $reportService): JsonResponse
     {
         $business_id = $this->getBusinessId($request);
-        $location_id = $request->input('location_id');
+        $location_id = $request->input('location_id') ? (int) $request->input('location_id') : null;
         $date = $request->input('date', now()->format('Y-m-d'));
 
-        $query = Transaction::where('business_id', $business_id)
-            ->where('type', 'sell')
-            ->where('status', 'final')
-            ->whereDate('transaction_date', $date);
-
-        if ($location_id) {
-            $query->where('location_id', $location_id);
-        }
-
-        $total_sales = (clone $query)->sum('final_total');
-        $total_tax = (clone $query)->sum('tax_amount');
-        $total_discount = (clone $query)->sum('discount_amount');
-        $transaction_count = (clone $query)->count();
-
-        // Payment breakdown
-        $payments = TransactionPayment::where('business_id', $business_id)
-            ->whereDate('paid_on', $date)
-            ->selectRaw('method, SUM(amount) as total')
-            ->groupBy('method')
-            ->get();
-
-        return $this->successResponse([
-            'date' => $date,
-            'total_sales' => $total_sales,
-            'total_tax' => $total_tax,
-            'total_discount' => $total_discount,
-
-            'transaction_count' => $transaction_count,
-            'average_sale' => $transaction_count > 0 ? $total_sales / $transaction_count : 0,
-            'payment_breakdown' => $payments,
-        ]);
+        return $this->successResponse(
+            $reportService->summarize($business_id, $date, $location_id)
+        );
     }
 
     /**
@@ -844,7 +807,7 @@ class SellController extends BaseApiController
     /**
      * Return items from a previous sale
      */
-    public function returnItems(Request $request, int $id): JsonResponse
+    public function returnItems(Request $request, int $id, SaleReturnService $returnService): JsonResponse
     {
         $business_id = $this->getBusinessId($request);
 
@@ -857,7 +820,7 @@ class SellController extends BaseApiController
             return $this->errorResponse('Sale not found.', 404);
         }
 
-        $request->validate([
+        $validated = $request->validate([
             'return_items' => 'required|array|min:1',
             'return_items.*.sell_line_id' => 'required|integer',
             'return_items.*.quantity' => 'required|numeric|min:0.01',
@@ -869,122 +832,16 @@ class SellController extends BaseApiController
             'exchange_unit_price' => 'nullable|numeric|min:0',
         ]);
 
-        $total_return_amount = 0;
-        $return_lines = [];
-
-        DB::beginTransaction();
         try {
-            foreach ($request->return_items as $item) {
-                $sell_line = \App\TransactionSellLine::where('transaction_id', $id)
-                    ->where('id', $item['sell_line_id'])
-                    ->first();
+            $userId = (int) ($request->user()->id ?? 1);
+            $result = $returnService->processReturn($transaction, $business_id, $userId, $validated);
 
-                if (!$sell_line) {
-                    DB::rollBack();
-                    return $this->errorResponse('Sell line not found: ' . $item['sell_line_id'], 422);
-                }
-
-                $returnable = $sell_line->quantity - ($sell_line->quantity_returned ?? 0);
-                if ($item['quantity'] > $returnable) {
-                    DB::rollBack();
-                    return $this->errorResponse('Cannot return more than purchased. Returnable: ' . $returnable, 422);
-                }
-
-                $line_return_amount = $item['quantity'] * $sell_line->unit_price;
-                $total_return_amount += $line_return_amount;
-
-                // Update quantity returned
-                $sell_line->quantity_returned += $item['quantity'];
-                $sell_line->save();
-
-                // Restore stock if stock management is enabled
-                $product = \App\Product::find($sell_line->product_id);
-                if ($product && $product->enable_stock) {
-                    \App\VariationLocationDetails::where('variation_id', $sell_line->variation_id)
-                        ->where('location_id', $transaction->location_id)
-                        ->decrement('qty_available', $item['quantity']);
-                }
-
-                $return_lines[] = [
-                    'sell_line_id' => $sell_line->id,
-                    'product_id' => $sell_line->product_id,
-                    'variation_id' => $sell_line->variation_id,
-                    'quantity' => $item['quantity'],
-                    'unit_price' => $sell_line->unit_price,
-                    'line_total' => $line_return_amount,
-                    'reason' => $item['return_reason'] ?? null,
-                ];
-            }
-
-            // Create refund payment
-            $refund_method = $request->refund_method ?? 'cash';
-            $user_id = auth()->user()->id ?? 1;
-
-            \App\TransactionPayment::create([
-                'transaction_id' => $id,
-                'business_id' => $business_id,
-                'method' => $refund_method,
-                'amount' => -$total_return_amount,
-                'is_return' => 1,
-                'paid_on' => now(),
-                'created_by' => $user_id,
-            ]);
-
-            // Update transaction totals
-            $total_returned = \App\TransactionPayment::where('transaction_id', $id)
-                ->where('is_return', 1)
-                ->sum('amount');
-
-            // Check if this is an exchange
-            $exchange_sale_id = null;
-            if ($request->exchange_product_id && $request->exchange_variation_id && $request->exchange_quantity) {
-                // Create exchange sale
-                $exchange_final = $request->exchange_quantity * $request->exchange_unit_price;
-                $exchange_sale_id = DB::table('transactions')->insertGetId([
-                    'business_id' => $business_id,
-                    'location_id' => $transaction->location_id,
-                    'contact_id' => $transaction->contact_id,
-                    'type' => 'sell',
-                    'status' => 'final',
-                    'total_before_tax' => $request->exchange_unit_price * $request->exchange_quantity,
-                    'tax_amount' => 0,
-                    'discount_amount' => 0,
-                    'final_total' => $exchange_final,
-                    'payment_status' => 'due',
-                    'invoice_no' => 'RET-' . time(),
-                    'transaction_date' => now(),
-                    'created_by' => $user_id,
-                ]);
-
-                // Deduct exchange payment from refund
-                $exchange_diff = $total_return_amount - $exchange_final;
-                if ($exchange_diff > 0) {
-                    // Customer gets refund difference
-                } elseif ($exchange_diff < 0) {
-                    // Customer pays extra
-                    \App\TransactionPayment::create([
-                        'transaction_id' => $exchange_sale_id,
-                        'business_id' => $business_id,
-                        'method' => 'cash',
-                        'amount' => abs($exchange_diff),
-                        'paid_on' => now(),
-                        'created_by' => $user_id,
-                    ]);
-                }
-            }
-
-            DB::commit();
-
-            return $this->successResponse([
-                'return_amount' => $total_return_amount,
-                'refund_method' => $refund_method,
-                'return_lines' => $return_lines,
-                'exchange_sale_id' => $exchange_sale_id,
-            ], 'Return processed successfully');
-
-        } catch (\Exception $e) {
-            DB::rollBack();
+            return $this->successResponse($result, 'Return processed successfully');
+        } catch (InvalidArgumentException $e) {
+            return $this->errorResponse($e->getMessage(), 422);
+        } catch (\Throwable $e) {
             \Log::error('Sell return error: ' . $e->getMessage());
+
             return $this->errorResponse('Failed to process return: ' . $e->getMessage(), 500);
         }
     }

@@ -125,8 +125,15 @@ if (file_exists($authorConfigPath)) {
         "'app_version' => '{$semver}'",
         $authorContent
     );
+    if (strpos($authorContent, "'app_build'") !== false) {
+        $authorContent = preg_replace(
+            "/'app_build'\s*=>\s*'[0-9]+'/",
+            "'app_build' => '{$build}'",
+            $authorContent
+        );
+    }
     file_put_contents($authorConfigPath, $authorContent);
-    echo "  \033[0;32m✓\033[0m Updated config/author.php -> app_version: {$semver}\n";
+    echo "  \033[0;32m✓\033[0m Updated config/author.php -> app_version: {$semver} (Build {$build})\n";
 }
 
 // 5. Update config/app.php

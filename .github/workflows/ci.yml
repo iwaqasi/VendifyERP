@@ -5,13 +5,13 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   pull_request:
-    branches: [main]
+    branches: [main, master]
 
 jobs:
   laravel-tests:
-    name: Laravel API tests (PHP 8.2 / MySQL 8)
+    name: Laravel API tests (PHP 8.3 / MySQL 8)
     runs-on: ubuntu-latest
 
     services:
@@ -62,6 +62,59 @@ jobs:
           POS_LICENSE_DEV_BYPASS: 'false'
         run: php artisan test
 
+  laravel-pgsql-tests:
+    name: Laravel API tests (PHP 8.3 / PostgreSQL 17)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: ultimatepos_test
+          POSTGRES_USER: vendifyerp
+          POSTGRES_PASSWORD: secret
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U vendifyerp -d ultimatepos_test"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_pgsql, pgsql, dom, filter, gd, json, bcmath, zip
+          coverage: none
+
+      - name: Create required directories
+        run: |
+          mkdir -p bootstrap/cache storage/framework/{sessions,views,cache}
+          chmod -R 777 storage bootstrap/cache
+
+      - name: Install composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress --no-security-blocking
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan passport:keys --no-interaction || true
+
+      - name: Run API test suite against PostgreSQL 17
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: '5432'
+          DB_DATABASE: ultimatepos_test
+          DB_USERNAME: vendifyerp
+          DB_PASSWORD: secret
+          POS_LICENSE_DEV_BYPASS: 'false'
+        run: php artisan test tests/Unit tests/Feature/Api/V1
+
   flutter-pos:
     name: Flutter POS (analyze + test)
     runs-on: ubuntu-latest
@@ -95,3 +148,43 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - run: flutter test
+
+  deploy-siteground:
+    name: Deploy to SiteGround Production (after all tests pass)
+    runs-on: ubuntu-latest
+    needs: [laravel-tests, laravel-pgsql-tests, flutter-pos, flutter-cms]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_AUTO_DEPLOY == 'true'
+    steps:
+      - name: Deploy via SSH to SiteGround
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SITEGROUND_HOST }}
+          port: ${{ secrets.SITEGROUND_PORT }}
+          username: ${{ secrets.SITEGROUND_USER }}
+          key: ${{ secrets.SITEGROUND_SSH_KEY }}
+          script: |
+            set -e
+            cd "${{ secrets.SITEGROUND_PATH }}"
+
+            PHP_BIN="php"
+            for p in /usr/local/bin/php8.3 /usr/local/bin/php8.2; do
+              [ -x "$p" ] && PHP_BIN="$p" && break
+            done
+
+            $PHP_BIN artisan down --render="errors::503" 2>/dev/null || $PHP_BIN artisan down || true
+            git fetch origin main
+            git reset --hard origin/main
+            composer install --no-dev --prefer-dist --no-interaction --no-scripts --optimize-autoloader
+            $PHP_BIN artisan migrate --force
+            $PHP_BIN artisan optimize:clear
+            $PHP_BIN artisan config:cache
+            $PHP_BIN artisan route:cache
+            $PHP_BIN artisan view:cache
+            $PHP_BIN artisan package:discover --ansi
+            $PHP_BIN artisan queue:restart 2>/dev/null || true
+            chmod -R 775 storage bootstrap/cache 2>/dev/null || true
+            $PHP_BIN artisan up
+
+      - name: Post-deploy production health check
+        run: |
+          curl -fsSL https://erp.arksoftsolutions.com/api/v1/health | grep -q '"status":"ok"'

@@ -8,7 +8,12 @@
         {{ config('app.name') }}
       </p>
       <p class="tw-mb-0 tw-text-xs tw-font-normal tw-text-gray-500">
-        <span class="tw-font-mono tw-font-medium">V{{config('author.app_version')}}</span> | Copyright &copy; {{ date('Y') }} All rights reserved.
+        <span class="tw-font-mono tw-font-medium">v{{ config('author.app_version') }} (Build {{ config('author.app_build', '1') }})</span>
+        <span class="tw-mx-1">·</span>
+        <span class="tw-font-mono">Laravel {{ app()->version() }}</span>
+        <span class="tw-mx-1">·</span>
+        <span class="tw-font-mono tw-uppercase">{{ config('database.default') }}</span>
+        | Copyright &copy; {{ date('Y') }} All rights reserved.
       </p>
     </div>
   </div>

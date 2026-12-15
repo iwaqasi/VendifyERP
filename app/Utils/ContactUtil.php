@@ -237,7 +237,7 @@ class ContactUtil extends Util
             DB::raw("SUM(IF(t.type = 'opening_balance', (SELECT SUM(IF(is_return = 1,-1*amount,amount)) FROM transaction_payments WHERE transaction_payments.transaction_id=t.id), 0)) as opening_balance_paid"),
             DB::raw('MAX(DATE(transaction_date)) as max_transaction_date'),
             DB::raw("SUM(IF(t.type = 'ledger_discount', final_total, 0)) as total_ledger_discount"),
-            't.transaction_date',
+            DB::raw('MAX(t.transaction_date) as transaction_date'),
         ]);
 
         if (in_array($type, ['supplier', 'both'])) {
@@ -257,7 +257,7 @@ class ContactUtil extends Util
                 DB::raw("SUM(IF(t.type = 'sell_return', (SELECT SUM(amount) FROM transaction_payments WHERE transaction_payments.transaction_id=t.id), 0)) as sell_return_paid"),
             ]);
         }
-        $query->groupBy('contacts.id');
+        $query->groupBy('contacts.id', 'cg.name');
 
         return $query;
     }

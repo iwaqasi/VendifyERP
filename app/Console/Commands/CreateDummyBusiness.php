@@ -45,8 +45,10 @@ class CreateDummyBusiness extends Command
 
         DB::beginTransaction();
 
-        DB::statement('SET FOREIGN_KEY_CHECKS = 0');
-        DB::statement('SET default_storage_engine=INNODB;');
+        \Illuminate\Support\Facades\Schema::disableForeignKeyConstraints();
+        if (! \App\Support\Database\SqlCompat::isPostgres()) {
+            DB::statement('SET default_storage_engine=INNODB;');
+        }
 
         // DB::statement("DROP TABLE IF EXISTS barcodes, brands, business, business_locations, cash_registers, cash_register_transactions, categories, contacts, currencies, expense_categories, group_sub_taxes, invoice_layouts, invoice_schemes, migrations, model_has_permissions, model_has_roles, password_resets, permissions, printers, products, product_variations, purchase_lines, roles, role_has_permissions, sessions, stock_adjustment_lines, tax_rates, transactions, transaction_payments, transaction_sell_lines, units, users, variations, variation_location_details, variation_templates, variation_value_templates, transaction_sell_lines_purchase_lines");
 

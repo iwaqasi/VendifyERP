@@ -39,7 +39,11 @@ Route::get('/v1/auth/login-by-pin', function () {
 Route::get('/v1/health', function () {
     return response()->json([
         'status' => 'ok',
-        'version' => config('app.version', config('author.app_version', '1.1.0')),
+        'version' => config('author.app_version', config('app.version', '2.0.0')),
+        'build' => config('author.app_build', '5'),
+        'laravel_version' => app()->version(),
+        'php_version' => PHP_VERSION,
+        'db_driver' => \Illuminate\Support\Facades\DB::connection()->getDriverName(),
         'app_name' => config('app.name', 'VendifyERP'),
         'timestamp' => now()->toDateTimeString(),
     ]);
@@ -114,7 +118,6 @@ Route::middleware('auth:api')->group(function () {
 
         // --- Settings ---
         Route::get('/v1/settings', [\App\Http\Controllers\Api\V1\SettingsController::class, 'business']);
-        Route::get('/v1/locations', [\App\Http\Controllers\Api\V1\SettingsController::class, 'locations']);
         Route::get('/v1/payment-methods', [\App\Http\Controllers\Api\V1\SettingsController::class, 'paymentMethods']);
         Route::get('/v1/types-of-service', [\App\Http\Controllers\Api\V1\SettingsController::class, 'typesOfService']);
         Route::get('/v1/tables', [\App\Http\Controllers\Api\V1\SettingsController::class, 'tables']);
@@ -171,19 +174,19 @@ Route::middleware('auth:api')->group(function () {
         Route::post('/v1/shifts/close', [\App\Http\Controllers\Api\V1\ShiftController::class, 'close']);
         Route::get('/v1/shifts/daily-summary', [\App\Http\Controllers\Api\V1\ShiftController::class, 'dailySummary']);
         Route::get('/v1/shifts/history', [\App\Http\Controllers\Api\V1\ShiftController::class, 'history']);
+
+        // --- Multi-Location ---
+        Route::get('/v1/locations', [\App\Http\Controllers\Api\V1\LocationController::class, 'index']);
+        Route::get('/v1/locations/stock-summary', [\App\Http\Controllers\Api\V1\LocationController::class, 'stockSummary']);
+        Route::get('/v1/locations/stock/{product_id}', [\App\Http\Controllers\Api\V1\LocationController::class, 'productStock']);
+        Route::get('/v1/locations/cross-stock/{variation_id}', [\App\Http\Controllers\Api\V1\LocationController::class, 'crossLocationStock']);
+        Route::post('/v1/locations/transfer', [\App\Http\Controllers\Api\V1\LocationController::class, 'createTransfer']);
+        Route::get('/v1/locations/transfers', [\App\Http\Controllers\Api\V1\LocationController::class, 'transfers']);
+        Route::get('/v1/locations/sales-report', [\App\Http\Controllers\Api\V1\LocationController::class, 'salesReport']);
+
+        // --- Audit & Compliance ---
+        Route::get('/v1/audit-logs', [\App\Http\Controllers\Api\V1\AuditLogController::class, 'index']);
     });
-
-    // --- Multi-Location ---
-    Route::get('/v1/locations', [\App\Http\Controllers\Api\V1\LocationController::class, 'index']);
-    Route::get('/v1/locations/stock-summary', [\App\Http\Controllers\Api\V1\LocationController::class, 'stockSummary']);
-    Route::get('/v1/locations/stock/{product_id}', [\App\Http\Controllers\Api\V1\LocationController::class, 'productStock']);
-    Route::get('/v1/locations/cross-stock/{variation_id}', [\App\Http\Controllers\Api\V1\LocationController::class, 'crossLocationStock']);
-    Route::post('/v1/locations/transfer', [\App\Http\Controllers\Api\V1\LocationController::class, 'createTransfer']);
-    Route::get('/v1/locations/transfers', [\App\Http\Controllers\Api\V1\LocationController::class, 'transfers']);
-    Route::get('/v1/locations/sales-report', [\App\Http\Controllers\Api\V1\LocationController::class, 'salesReport']);
-
-    // --- Audit & Compliance ---
-    Route::get('/v1/audit-logs', [\App\Http\Controllers\Api\V1\AuditLogController::class, 'index']);
 });
 
 // ============================================================

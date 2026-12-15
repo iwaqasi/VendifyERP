@@ -113,7 +113,7 @@ class ContactController extends Controller
         $contact = $this->contactUtil->getContactQuery($business_id, 'supplier');
 
         if (request()->has('has_purchase_due')) {
-			$contact->havingRaw('(IFNULL(total_purchase, 0) - IFNULL(purchase_paid, 0) - IFNULL(total_ledger_discount, 0)) > 0');
+			$contact->havingRaw('(COALESCE(total_purchase, 0) - COALESCE(purchase_paid, 0) - COALESCE(total_ledger_discount, 0)) > 0');
 		}
 
         if (request()->has('has_purchase_return')) {

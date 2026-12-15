@@ -142,7 +142,29 @@ class SellController extends Controller
                 return $count_query->distinct('transactions.id')->count('transactions.id');
             });
 
-            $sells->groupBy('transactions.id');
+            $sells->groupBy(
+                'transactions.id',
+                'contacts.name',
+                'contacts.mobile',
+                'contacts.contact_id',
+                'contacts.supplier_business_name',
+                'u.surname',
+                'u.first_name',
+                'u.last_name',
+                'bl.name',
+                'sr.id',
+                'sr.final_total',
+                'tos.name',
+                'tsl_agg.total_items',
+                'tsl_agg.so_qty_remaining',
+                'ss.surname',
+                'ss.first_name',
+                'ss.last_name',
+                'tables.name',
+                'dp.surname',
+                'dp.first_name',
+                'dp.last_name'
+            );
 
             if (! empty(request()->suspended)) {
                 $transaction_sub_type = request()->get('transaction_sub_type');
@@ -1271,7 +1293,29 @@ class SellController extends Controller
                 $sells->addSelect('transactions.woocommerce_order_id');
             }
 
-            $sells->groupBy('transactions.id');
+            $sells->groupBy(
+                'transactions.id',
+                'contacts.name',
+                'contacts.mobile',
+                'contacts.contact_id',
+                'contacts.supplier_business_name',
+                'u.surname',
+                'u.first_name',
+                'u.last_name',
+                'bl.name',
+                'sr.id',
+                'sr.final_total',
+                'tos.name',
+                'tsl_agg.total_items',
+                'tsl_agg.so_qty_remaining',
+                'ss.surname',
+                'ss.first_name',
+                'ss.last_name',
+                'tables.name',
+                'dp.surname',
+                'dp.first_name',
+                'dp.last_name'
+            );
 
             return Datatables::of($sells)
                  ->addColumn(
