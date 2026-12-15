@@ -166,7 +166,7 @@ jobs:
         working-directory: vendify_pos
         run: |
           flutter pub get
-          flutter build web --release --base-href /vendify-pos/ --dart-define=API_BASE_URL=https://erp.arksoftsolutions.com/api --no-wasm-dry-run
+          flutter build web --release --base-href /vendify-pos/ --pwa-strategy=none --dart-define=API_BASE_URL=https://erp.arksoftsolutions.com/api --no-wasm-dry-run
 
       - name: Configure SSH key
         run: |
