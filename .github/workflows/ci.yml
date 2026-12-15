@@ -242,4 +242,5 @@ jobs:
 
       - name: Post-deploy production health check
         run: |
-          curl -fsSL https://erp.arksoftsolutions.com/api/v1/health | grep -q '"status":"ok"'
+          sleep 2
+          curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors https://erp.arksoftsolutions.com/api/v1/health | grep -q '"status":"ok"'
