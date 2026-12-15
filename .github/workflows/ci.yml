@@ -157,6 +157,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Build Flutter Web POS bundle
+        working-directory: vendify_pos
+        run: |
+          flutter pub get
+          flutter build web --release --base-href /vendify-pos/ --dart-define=API_BASE_URL=https://erp.arksoftsolutions.com/api --no-wasm-dry-run
+
       - name: Configure SSH key
         run: |
           mkdir -p ~/.ssh
@@ -186,6 +197,18 @@ jobs:
             --exclude='scratch/' \
             -e "ssh -i ~/.ssh/siteground_key -p ${{ secrets.SITEGROUND_PORT }} -o StrictHostKeyChecking=no" \
             ./ "${{ secrets.SITEGROUND_USER }}@${{ secrets.SITEGROUND_HOST }}:${REMOTE_PATH}/"
+
+      - name: Sync Flutter Web POS bundle to SiteGround
+        run: |
+          REMOTE_PATH="${{ secrets.SITEGROUND_PATH }}"
+          REMOTE_PATH="${REMOTE_PATH#\~/}"
+          rsync -az --delete \
+            --exclude='version.json' \
+            -e "ssh -i ~/.ssh/siteground_key -p ${{ secrets.SITEGROUND_PORT }} -o StrictHostKeyChecking=no" \
+            vendify_pos/build/web/ "${{ secrets.SITEGROUND_USER }}@${{ secrets.SITEGROUND_HOST }}:${REMOTE_PATH}/public/vendify-pos/"
+          rsync -az \
+            -e "ssh -i ~/.ssh/siteground_key -p ${{ secrets.SITEGROUND_PORT }} -o StrictHostKeyChecking=no" \
+            public/version.json "${{ secrets.SITEGROUND_USER }}@${{ secrets.SITEGROUND_HOST }}:${REMOTE_PATH}/public/vendify-pos/version.json"
 
       - name: Run remote Composer, migrations, and cache rebuild
         run: |
