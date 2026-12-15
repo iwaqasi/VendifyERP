@@ -14,10 +14,11 @@ import 'package:vendify_pos/screens/pos/payment_screen.dart';
 import 'package:vendify_pos/screens/login/pin_screen.dart';
 import 'package:vendify_pos/screens/pos/customer_selection_sheet.dart';
 import 'package:vendify_pos/screens/pos/daily_register_screen.dart';
+import 'package:vendify_pos/screens/pos/invoice_history_screen.dart';
+import 'package:vendify_pos/screens/settings/settings_screen.dart';
+import 'package:vendify_pos/screens/pos/widgets/print_settings_dialog.dart';
 import 'package:vendify_pos/screens/pos/widgets/sync_center_dialog.dart';
 import 'package:vendify_pos/screens/pos/widgets/sync_status_badge.dart';
-import 'package:vendify_pos/screens/pos/widgets/diagnostics_dialog.dart';
-import 'package:vendify_pos/screens/pos/widgets/audit_trail_dialog.dart';
 import 'package:vendify_pos/screens/pos/widgets/locale_toggle_button.dart';
 
 class RepairPosScreen extends ConsumerStatefulWidget {
@@ -409,6 +410,55 @@ class _RepairPosScreenState extends ConsumerState<RepairPosScreen> {
     InventoryDialog.show(context);
   }
 
+  void _openInvoiceHistory() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const InvoiceHistoryScreen()),
+    );
+  }
+
+  void _openSettings() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const SettingsScreen()),
+    ).then((_) => _loadData());
+  }
+
+  Future<void> _handleBarcodeSearch(String query) async {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return;
+    try {
+      final matches = await _posService.getProducts(
+        search: trimmed,
+        locationId: _locationId,
+      );
+      if (!mounted) return;
+      if (matches.length == 1) {
+        _addToCart(matches.first);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Added ${matches.first.name}'),
+            backgroundColor: AppTheme.success,
+            duration: const Duration(seconds: 1),
+          ),
+        );
+      } else if (matches.isNotEmpty) {
+        setState(() {
+          _searchQuery = trimmed;
+          _searchController.text = trimmed;
+          _products = matches;
+        });
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('No part found for "$trimmed"'),
+            backgroundColor: AppTheme.warning,
+          ),
+        );
+      }
+    } catch (_) {}
+  }
+
   void _logout() {
     Navigator.pushReplacement(
         context, MaterialPageRoute(builder: (_) => const PinScreen()));
@@ -449,10 +499,10 @@ class _RepairPosScreenState extends ConsumerState<RepairPosScreen> {
                     onClearCart: _clearCart,
                     onPayment: _openPayment,
                     onCustomerTap: _openCustomerSelection,
-                    onAddNewCustomer: () {},
+                    onAddNewCustomer: _openCustomerSelection,
                     onHoldCart: _holdCart,
                     onRecall: _recallCart,
-                    onBarcodeSearch: (q) {},
+                    onBarcodeSearch: _handleBarcodeSearch,
                     onReceiptDiscountChanged: _onReceiptDiscountChanged,
                     features: _features,
                     customerRewardPoints: _customerRewardPoints,
@@ -526,39 +576,53 @@ class _RepairPosScreenState extends ConsumerState<RepairPosScreen> {
             icon: const Icon(Icons.add, size: 18),
             label: const Text('New Repair'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Color(0xFFFF9800),
+              backgroundColor: const Color(0xFFFF9800),
               foregroundColor: Colors.white,
             ),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 10),
+          OutlinedButton.icon(
+            onPressed: _openInvoiceHistory,
+            icon: const Icon(Icons.receipt_long, size: 17, color: AppTheme.primary),
+            label: const Text(
+              'Invoices',
+              style: TextStyle(color: AppTheme.textPrimary, fontSize: 13),
+            ),
+            style: OutlinedButton.styleFrom(
+              side: const BorderSide(color: AppTheme.border),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            ),
+          ),
+          const SizedBox(width: 8),
           IconButton(
             icon: const Icon(Icons.account_balance_wallet, color: AppTheme.textSecondary, size: 22),
             onPressed: () {
               Navigator.push(context, MaterialPageRoute(builder: (_) => const DailyRegisterScreen()));
             },
             tooltip: 'Daily Register',
-          ),          IconButton(
+          ),
+          IconButton(
             icon: const Icon(Icons.inventory_2_outlined, color: AppTheme.textSecondary, size: 22),
             onPressed: _openInventory,
             tooltip: 'Inventory',
           ),
-          const SizedBox(width: 8),
-          const SyncStatusBadge(),
+          IconButton(
+            icon: const Icon(Icons.print_outlined, color: AppTheme.textSecondary, size: 21),
+            onPressed: () => PrintSettingsDialog.show(context),
+            tooltip: 'Print & Thermal Settings',
+          ),
           const SizedBox(width: 6),
+          const SyncStatusBadge(),
+          const SizedBox(width: 4),
           IconButton(
             icon: const Icon(Icons.sync_alt, color: AppTheme.textSecondary, size: 20),
             onPressed: () => SyncCenterDialog.show(context),
             tooltip: 'Sync Center',
           ),
           IconButton(
-            icon: const Icon(Icons.bug_report_outlined, color: AppTheme.textSecondary, size: 20),
-            onPressed: () => DiagnosticsDialog.show(context),
-            tooltip: 'Diagnostics & Logs',
-          ),
-          IconButton(
-            icon: const Icon(Icons.shield_outlined, color: AppTheme.textSecondary, size: 20),
-            onPressed: () => AuditTrailDialog.show(context, _posService),
-            tooltip: 'Audit Trail & Activity Logs',
+            icon: const Icon(Icons.settings_outlined, color: AppTheme.textPrimary, size: 22),
+            onPressed: _openSettings,
+            tooltip: 'Settings & Updates',
           ),
           const SizedBox(width: 4),
           const LocaleToggleButton(),
