@@ -78,7 +78,9 @@ class MenusServiceProvider extends ServiceProvider
         $configPath = __DIR__ . '/../config/config.php';
         $viewsPath = __DIR__ . '/../views';
         $this->mergeConfigFrom($configPath, 'menus');
-        $this->loadViewsFrom($viewsPath, 'menus');
+        if (is_dir($viewsPath)) {
+            $this->loadViewsFrom($viewsPath, 'menus');
+        }
 
         $this->publishes([
             $configPath => config_path('menus.php'),
