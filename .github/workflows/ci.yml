@@ -155,14 +155,41 @@ jobs:
     needs: [laravel-tests, laravel-pgsql-tests, flutter-pos, flutter-cms]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_AUTO_DEPLOY == 'true'
     steps:
-      - name: Deploy via SSH to SiteGround
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.SITEGROUND_HOST }}
-          port: ${{ secrets.SITEGROUND_PORT }}
-          username: ${{ secrets.SITEGROUND_USER }}
-          key: ${{ secrets.SITEGROUND_SSH_KEY }}
-          script: |
+      - uses: actions/checkout@v4
+
+      - name: Configure SSH key
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.SITEGROUND_SSH_KEY }}" > ~/.ssh/siteground_key
+          chmod 600 ~/.ssh/siteground_key
+          ssh-keyscan -p "${{ secrets.SITEGROUND_PORT }}" "${{ secrets.SITEGROUND_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null || true
+
+      - name: Sync application files to SiteGround (rsync over SSH)
+        run: |
+          REMOTE_PATH="${{ secrets.SITEGROUND_PATH }}"
+          REMOTE_PATH="${REMOTE_PATH#\~/}"
+          rsync -az --delete \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='.env' \
+            --exclude='storage/' \
+            --exclude='vendor/' \
+            --exclude='node_modules/' \
+            --exclude='build/' \
+            --exclude='public/uploads/' \
+            --exclude='public/downloads/' \
+            --exclude='public/vendify-pos/' \
+            --exclude='vendify_pos/' \
+            --exclude='vendify_cms/' \
+            --exclude='VendifyPOS_App/' \
+            --exclude='scratch/' \
+            -e "ssh -i ~/.ssh/siteground_key -p ${{ secrets.SITEGROUND_PORT }} -o StrictHostKeyChecking=no" \
+            ./ "${{ secrets.SITEGROUND_USER }}@${{ secrets.SITEGROUND_HOST }}:${REMOTE_PATH}/"
+
+      - name: Run remote Composer, migrations, and cache rebuild
+        run: |
+          ssh -i ~/.ssh/siteground_key -p "${{ secrets.SITEGROUND_PORT }}" -o StrictHostKeyChecking=no \
+            "${{ secrets.SITEGROUND_USER }}@${{ secrets.SITEGROUND_HOST }}" << 'EOF'
             set -e
             TARGET_PATH="${{ secrets.SITEGROUND_PATH }}"
             cd "${TARGET_PATH/#\~/$HOME}"
@@ -172,19 +199,20 @@ jobs:
               [ -x "$p" ] && PHP_BIN="$p" && break
             done
 
+            trap '$PHP_BIN artisan up 2>/dev/null || true' EXIT
+
             $PHP_BIN artisan down --render="errors::503" 2>/dev/null || $PHP_BIN artisan down || true
-            git fetch origin main
-            git reset --hard origin/main
             composer install --no-dev --prefer-dist --no-interaction --no-scripts --optimize-autoloader
             $PHP_BIN artisan migrate --force
             $PHP_BIN artisan optimize:clear
+            $PHP_BIN artisan package:discover --ansi
             $PHP_BIN artisan config:cache
             $PHP_BIN artisan route:cache
             $PHP_BIN artisan view:cache
-            $PHP_BIN artisan package:discover --ansi
             $PHP_BIN artisan queue:restart 2>/dev/null || true
             chmod -R 775 storage bootstrap/cache 2>/dev/null || true
             $PHP_BIN artisan up
+          EOF
 
       - name: Post-deploy production health check
         run: |
