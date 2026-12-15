@@ -202,6 +202,7 @@ jobs:
             trap '$PHP_BIN artisan up 2>/dev/null || true' EXIT
 
             $PHP_BIN artisan down --render="errors::503" 2>/dev/null || $PHP_BIN artisan down || true
+            rm -rf vendor/myfatoorah/library
             composer install --no-dev --prefer-dist --no-interaction --no-scripts --optimize-autoloader
             $PHP_BIN artisan migrate --force
             $PHP_BIN artisan optimize:clear
