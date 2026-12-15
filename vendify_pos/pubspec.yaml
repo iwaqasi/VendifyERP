@@ -1,7 +1,7 @@
 name: vendify_pos
 description: VendifyPOS - Cross-platform Point of Sale for VendifyERP
 publish_to: 'none'
-version: 2.0.0+5
+version: 2.1.0+6
 
 environment:
   sdk: ^3.13.0
@@ -26,6 +26,9 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   url_launcher: ^6.3.3
+  sqflite: ^2.4.1
+  sqflite_common_ffi: ^2.3.4+4
+  path: ^1.9.0
 
   material_ui: ^1.11.0
   cupertino_ui: ^1.1.6
@@ -45,7 +48,7 @@ msix_config:
   display_name: Vendify POS
   publisher_display_name: ARK Soft Solutions
   identity_name: ARKSoftSolutions.VendifyPOS
-  msix_version: 2.0.0.0
+  msix_version: 2.1.0.0
   logo_path: assets/images/vendify_logo.png
   capabilities: internetClient
 

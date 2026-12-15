@@ -11,6 +11,7 @@ import 'package:vendify_pos/screens/pos/widgets/print_settings_dialog.dart';
 import 'package:vendify_pos/screens/pos/widgets/sync_center_dialog.dart';
 import 'package:vendify_pos/screens/pos/widgets/diagnostics_dialog.dart';
 import 'package:vendify_pos/screens/pos/widgets/audit_trail_dialog.dart';
+import 'package:vendify_pos/services/update_service.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -22,6 +23,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   late TextEditingController _urlController;
   bool _isSaving = false;
+  bool _isCheckingUpdate = false;
   String? _savedMessage;
   bool _isAdmin = false;
   String _userName = '';
@@ -469,9 +471,108 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               },
             ),
           ),
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.only(bottom: 8),
+            decoration: BoxDecoration(
+              color: isDark ? AppTheme.surface : AppTheme.lightSurface,
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+              border: Border.all(color: isDark ? AppTheme.border : AppTheme.lightBorder),
+            ),
+            child: ListTile(
+              leading: const Icon(Icons.system_update, color: AppTheme.primary),
+              title: Text(
+                'Check for Updates',
+                style: TextStyle(
+                  color: isDark ? AppTheme.textPrimary : AppTheme.lightTextPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              subtitle: Text(
+                'Installed: v${ApiConfig.appVersion} (Build ${ApiConfig.appBuild}) — checks /version.json',
+                style: TextStyle(
+                  color: isDark ? AppTheme.textSecondary : AppTheme.lightTextSecondary,
+                  fontSize: 12,
+                ),
+              ),
+              trailing: _isCheckingUpdate
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.refresh, color: AppTheme.primary),
+              onTap: _isCheckingUpdate ? null : _checkForUpdates,
+            ),
+          ),
         ],
       ),
     );
+  }
+
+  Future<void> _checkForUpdates() async {
+    setState(() => _isCheckingUpdate = true);
+    try {
+      final apiService = ref.read(apiProvider);
+      final info = await UpdateService().checkForUpdate(
+        apiBaseUrl: apiService.baseUrl ?? ApiConfig.baseUrl,
+      );
+      if (!mounted) return;
+      if (info.hasUpdate) {
+        showDialog(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            backgroundColor: AppTheme.surface,
+            title: Text(
+              'Update Available: v${info.latestVersion} (Build ${info.latestBuild})',
+              style: const TextStyle(color: AppTheme.textPrimary, fontSize: 16),
+            ),
+            content: Text(
+              info.releaseNotes.isNotEmpty
+                  ? info.releaseNotes
+                  : 'A newer Vendify POS build is available.',
+              style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Later'),
+              ),
+              if (info.downloadUrl.isNotEmpty)
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primary),
+                  onPressed: () async {
+                    Navigator.pop(ctx);
+                    final uri = Uri.parse(info.downloadUrl);
+                    if (await canLaunchUrl(uri)) {
+                      await launchUrl(uri, mode: LaunchMode.externalApplication);
+                    }
+                  },
+                  child: const Text('Download Update', style: TextStyle(color: Colors.white)),
+                ),
+            ],
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('You are up to date (v${ApiConfig.appVersion} Build ${ApiConfig.appBuild})'),
+            backgroundColor: AppTheme.success,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Update check failed: $e'),
+            backgroundColor: AppTheme.error,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isCheckingUpdate = false);
+    }
   }
 
   Widget _buildSectionHeader(String title, bool isDark) {

@@ -3,6 +3,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vendify_pos/services/thermal_print_service.dart';
 
 // Conditional import: on web use dart:html implementation, on native use stub
 import 'print_service_stub.dart'
@@ -28,6 +29,8 @@ class PrintService {
   static const String _paperSizeKey = 'print_paper_size';
   static const String _autoPrintKey = 'print_auto_print';
   static const String _copiesKey = 'print_copies';
+
+  final ThermalPrintService thermalService = ThermalPrintService();
 
   // ============ Settings ============
 
@@ -105,7 +108,30 @@ class PrintService {
       );
       platform.openPrintWindow(htmlContent);
     } else {
-      // Desktop/Mobile: generate PDF and use system print dialog
+      // Desktop/Mobile: try direct ESC/POS thermal printer first if configured
+      final copies = await getCopies();
+      final lineWidth = paperSize == PaperSize.thermal58 ? 32 : 48;
+      final printedDirectly = await thermalService.printReceiptIfEnabled(
+        businessName: businessName,
+        invoiceNumber: invoiceNumber,
+        invoicePrefix: invoicePrefix,
+        dateTime: dateTime,
+        customerName: customerName,
+        items: items,
+        subtotal: subtotal,
+        tax: tax,
+        discount: discount,
+        grandTotal: grandTotal,
+        payments: payments,
+        change: change,
+        footer: footer,
+        currencySymbol: currencySymbol,
+        lineWidth: lineWidth,
+        copies: copies,
+      );
+      if (printedDirectly) return;
+
+      // Fallback: generate PDF and use system print dialog
       final pdfBytes = await buildReceiptPdf(
         businessName: businessName,
         invoiceNumber: invoiceNumber,

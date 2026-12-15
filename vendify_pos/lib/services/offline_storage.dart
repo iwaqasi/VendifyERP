@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vendify_pos/models/product.dart';
 import 'package:vendify_pos/models/contact.dart';
 import 'package:vendify_pos/models/offline_transaction.dart';
+import 'package:vendify_pos/services/sqlite_offline_db.dart';
 
 /// Persistence layer for the offline-first POS.
 ///
@@ -80,13 +81,26 @@ class OfflineStorage {
   // ============ Catalog Caching ============
 
   Future<void> saveProducts(List<Product> products) async {
-    final prefs = await SharedPreferences.getInstance();
     final jsonList = products.map((p) => p.toJson()).toList();
-    await prefs.setString(_k(_keyProducts), jsonEncode(jsonList));
+    final prefs = await SharedPreferences.getInstance();
+    if (!kIsWeb && await SqliteOfflineDb.instance.init()) {
+      await SqliteOfflineDb.instance.saveProducts(jsonList);
+    } else {
+      await prefs.setString(_k(_keyProducts), jsonEncode(jsonList));
+    }
     await prefs.setString(_k(_keyLastCatalogSync), DateTime.now().toIso8601String());
   }
 
   Future<List<Product>> getCachedProducts({String? search, int? categoryId}) async {
+    if (!kIsWeb && await SqliteOfflineDb.instance.init()) {
+      final rows = await SqliteOfflineDb.instance.getProducts(query: search, limit: 1000);
+      var products = rows.map((json) => Product.fromJson(json)).toList();
+      if (categoryId != null) {
+        products = products.where((p) => p.categoryId == categoryId).toList();
+      }
+      if (products.isNotEmpty) return products;
+    }
+
     final prefs = await SharedPreferences.getInstance();
     final data = prefs.getString(_k(_keyProducts));
     if (data == null) return [];
@@ -111,6 +125,20 @@ class OfflineStorage {
     } catch (_) {
       return [];
     }
+  }
+
+  /// Fast indexed barcode/SKU lookup backed by SQLite on native platforms.
+  Future<Product?> findCachedProductBySku(String sku) async {
+    if (!kIsWeb && await SqliteOfflineDb.instance.init()) {
+      final row = await SqliteOfflineDb.instance.findProductBySku(sku);
+      if (row != null) return Product.fromJson(row);
+    }
+    final all = await getCachedProducts(search: sku);
+    final target = sku.trim().toLowerCase();
+    for (final p in all) {
+      if ((p.sku ?? '').trim().toLowerCase() == target) return p;
+    }
+    return null;
   }
 
   Future<void> saveCategories(List<Category> categories) async {
