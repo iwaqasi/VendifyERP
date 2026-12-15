@@ -190,6 +190,13 @@ jobs:
             --exclude='public/uploads/' \
             --exclude='public/downloads/' \
             --exclude='public/vendify-pos/' \
+            --exclude='public/css/' \
+            --exclude='public/fonts/' \
+            --exclude='public/images/' \
+            --exclude='public/modules/' \
+            --exclude='public/js/skins/' \
+            --exclude='public/js/icons/' \
+            --exclude='public/mix-manifest.json' \
             --exclude='custom_views/' \
             --exclude='vendify_pos/' \
             --exclude='vendify_cms/' \
