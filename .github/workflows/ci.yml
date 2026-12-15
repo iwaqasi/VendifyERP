@@ -179,6 +179,7 @@ jobs:
             --exclude='public/uploads/' \
             --exclude='public/downloads/' \
             --exclude='public/vendify-pos/' \
+            --exclude='custom_views/' \
             --exclude='vendify_pos/' \
             --exclude='vendify_cms/' \
             --exclude='VendifyPOS_App/' \
@@ -209,6 +210,7 @@ jobs:
             $PHP_BIN artisan package:discover --ansi
             $PHP_BIN artisan config:cache
             $PHP_BIN artisan route:cache
+            mkdir -p custom_views
             $PHP_BIN artisan view:cache
             $PHP_BIN artisan queue:restart 2>/dev/null || true
             chmod -R 775 storage bootstrap/cache 2>/dev/null || true
