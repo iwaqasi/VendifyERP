@@ -167,6 +167,9 @@ jobs:
         run: |
           flutter pub get
           flutter build web --release --base-href /vendify-pos/ --pwa-strategy=none --dart-define=API_BASE_URL=https://erp.arksoftsolutions.com/api --no-wasm-dry-run
+          BUILD_TAG="${GITHUB_SHA::8}"
+          sed -i "s|flutter_bootstrap\.js[^\"']*|flutter_bootstrap.js?v=${BUILD_TAG}|g" build/web/index.html
+          sed -i "s|\"main\.dart\.js\"|\"main.dart.js?v=${BUILD_TAG}\"|g" build/web/flutter_bootstrap.js
 
       - name: Configure SSH key
         run: |
