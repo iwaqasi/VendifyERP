@@ -17,11 +17,11 @@ import 'package:vendify_pos/screens/login/pin_screen.dart';
 import 'package:vendify_pos/screens/pos/customer_selection_sheet.dart';
 import 'package:vendify_pos/screens/pos/edit_cart_item_dialog.dart';
 import 'package:vendify_pos/screens/pos/daily_register_screen.dart';
+import 'package:vendify_pos/screens/settings/settings_screen.dart';
+import 'package:vendify_pos/screens/pos/widgets/print_settings_dialog.dart';
+import 'package:vendify_pos/screens/pos/widgets/pos_top_bar.dart';
 import 'package:vendify_pos/screens/pos/widgets/sync_center_dialog.dart';
 import 'package:vendify_pos/screens/pos/widgets/sync_status_badge.dart';
-import 'package:vendify_pos/screens/pos/widgets/diagnostics_dialog.dart';
-import 'package:vendify_pos/screens/pos/widgets/audit_trail_dialog.dart';
-import 'package:vendify_pos/screens/pos/widgets/locale_toggle_button.dart';
 
 class RetailPosScreen extends ConsumerStatefulWidget {
   final String businessType;
@@ -604,81 +604,20 @@ class _RetailPosScreenState extends ConsumerState<RetailPosScreen> {
   }
 
   Widget _buildTopBar() {
-    return Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: AppTheme.md),
-      decoration: const BoxDecoration(
-        color: AppTheme.surface,
-        border: Border(bottom: BorderSide(color: AppTheme.border)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppTheme.primary.withValues(alpha: 0.1),
-            ),
-            child: const Icon(Icons.storefront, color: AppTheme.primary, size: 20),
-          ),
-          const SizedBox(width: 12),
-          const Text(
-            'VendifyERP',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: AppTheme.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: const Text(
-              'RETAIL',
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.primary,
-              ),
-            ),
-          ),
-          const Spacer(),
-          _buildTopBarButton(Icons.receipt_long, 'Invoices', _openOrderHistory),
-          _buildTopBarButton(Icons.account_balance_wallet, 'Register', _openDailyRegister),
-          _buildTopBarButton(Icons.inventory_2_outlined, 'Inventory', _openInventory),
-          const SizedBox(width: 8),
-          const SyncStatusBadge(),
-          const SizedBox(width: 6),
-          IconButton(
-            icon: const Icon(Icons.sync_alt, color: AppTheme.textSecondary, size: 20),
-            onPressed: () => SyncCenterDialog.show(context),
-            tooltip: 'Sync Center',
-          ),
-          IconButton(
-            icon: const Icon(Icons.bug_report_outlined, color: AppTheme.textSecondary, size: 20),
-            onPressed: () => DiagnosticsDialog.show(context),
-            tooltip: 'Diagnostics & Logs',
-          ),
-          IconButton(
-            icon: const Icon(Icons.shield_outlined, color: AppTheme.textSecondary, size: 20),
-            onPressed: () => AuditTrailDialog.show(context, _posService),
-            tooltip: 'Audit Trail & Activity Logs',
-          ),
-          const SizedBox(width: 4),
-          const LocaleToggleButton(),
-          const SizedBox(width: 4),
-          IconButton(
-            icon: const Icon(Icons.logout, color: AppTheme.textSecondary, size: 22),
-            onPressed: _logout,
-            tooltip: 'Logout',
-          ),
-        ],
-      ),
+    return PosTopBar(
+      verticalLabel: 'RETAIL',
+      verticalIcon: Icons.storefront,
+      accentColor: AppTheme.primary,
+      onInvoices: _openOrderHistory,
+      onRegister: _openDailyRegister,
+      onInventory: _openInventory,
+      onPrintSettings: () => PrintSettingsDialog.show(context),
+      onSyncCenter: () => SyncCenterDialog.show(context),
+      onSettings: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const SettingsScreen()),
+      ).then((_) => _loadData()),
+      onLogout: _logout,
     );
   }
 

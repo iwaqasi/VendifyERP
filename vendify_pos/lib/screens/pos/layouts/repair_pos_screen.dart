@@ -17,9 +17,9 @@ import 'package:vendify_pos/screens/pos/daily_register_screen.dart';
 import 'package:vendify_pos/screens/pos/invoice_history_screen.dart';
 import 'package:vendify_pos/screens/settings/settings_screen.dart';
 import 'package:vendify_pos/screens/pos/widgets/print_settings_dialog.dart';
+import 'package:vendify_pos/screens/pos/widgets/pos_top_bar.dart';
 import 'package:vendify_pos/screens/pos/widgets/sync_center_dialog.dart';
 import 'package:vendify_pos/screens/pos/widgets/sync_status_badge.dart';
-import 'package:vendify_pos/screens/pos/widgets/locale_toggle_button.dart';
 
 class RepairPosScreen extends ConsumerStatefulWidget {
   final String businessType;
@@ -527,113 +527,29 @@ class _RepairPosScreenState extends ConsumerState<RepairPosScreen> {
   }
 
   Widget _buildTopBar() {
-    return Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: AppTheme.md),
-      decoration: const BoxDecoration(
-        color: AppTheme.surface,
-        border: Border(bottom: BorderSide(color: AppTheme.border)),
+    return PosTopBar(
+      verticalLabel: 'REPAIR SHOP',
+      verticalIcon: Icons.build,
+      accentColor: const Color(0xFFFF9800),
+      primaryAction: ElevatedButton.icon(
+        onPressed: _openNewRepairDialog,
+        icon: const Icon(Icons.add, size: 18),
+        label: const Text('New Repair'),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xFFFF9800),
+          foregroundColor: Colors.white,
+        ),
       ),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Color(0xFFFF9800).withValues(alpha: 0.1),
-            ),
-            child: const Icon(Icons.build, color: Color(0xFFFF9800), size: 20),
-          ),
-          const SizedBox(width: 12),
-          const Text(
-            'VendifyERP',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: Color(0xFFFF9800).withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: const Text(
-              'REPAIR SHOP',
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFFFF9800),
-              ),
-            ),
-          ),
-          const Spacer(),
-          ElevatedButton.icon(
-            onPressed: _openNewRepairDialog,
-            icon: const Icon(Icons.add, size: 18),
-            label: const Text('New Repair'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFF9800),
-              foregroundColor: Colors.white,
-            ),
-          ),
-          const SizedBox(width: 10),
-          OutlinedButton.icon(
-            onPressed: _openInvoiceHistory,
-            icon: const Icon(Icons.receipt_long, size: 17, color: AppTheme.primary),
-            label: const Text(
-              'Invoices',
-              style: TextStyle(color: AppTheme.textPrimary, fontSize: 13),
-            ),
-            style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: AppTheme.border),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            ),
-          ),
-          const SizedBox(width: 8),
-          IconButton(
-            icon: const Icon(Icons.account_balance_wallet, color: AppTheme.textSecondary, size: 22),
-            onPressed: () {
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const DailyRegisterScreen()));
-            },
-            tooltip: 'Daily Register',
-          ),
-          IconButton(
-            icon: const Icon(Icons.inventory_2_outlined, color: AppTheme.textSecondary, size: 22),
-            onPressed: _openInventory,
-            tooltip: 'Inventory',
-          ),
-          IconButton(
-            icon: const Icon(Icons.print_outlined, color: AppTheme.textSecondary, size: 21),
-            onPressed: () => PrintSettingsDialog.show(context),
-            tooltip: 'Print & Thermal Settings',
-          ),
-          const SizedBox(width: 6),
-          const SyncStatusBadge(),
-          const SizedBox(width: 4),
-          IconButton(
-            icon: const Icon(Icons.sync_alt, color: AppTheme.textSecondary, size: 20),
-            onPressed: () => SyncCenterDialog.show(context),
-            tooltip: 'Sync Center',
-          ),
-          IconButton(
-            icon: const Icon(Icons.settings_outlined, color: AppTheme.textPrimary, size: 22),
-            onPressed: _openSettings,
-            tooltip: 'Settings & Updates',
-          ),
-          const SizedBox(width: 4),
-          const LocaleToggleButton(),
-          const SizedBox(width: 4),
-          IconButton(
-            icon: const Icon(Icons.logout, color: AppTheme.textSecondary, size: 22),
-            onPressed: _logout,
-            tooltip: 'Logout',
-          ),
-        ],
+      onInvoices: _openInvoiceHistory,
+      onRegister: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const DailyRegisterScreen()),
       ),
+      onInventory: _openInventory,
+      onPrintSettings: () => PrintSettingsDialog.show(context),
+      onSyncCenter: () => SyncCenterDialog.show(context),
+      onSettings: _openSettings,
+      onLogout: _logout,
     );
   }
 

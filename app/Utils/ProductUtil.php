@@ -93,7 +93,7 @@ class ProductUtil extends Util
             if (empty($variation_template_id)) {
                 if ($variation_template_name != 'DUMMY') {
                     $variation_template = VariationTemplate::where('business_id', $business_id)
-                                                        ->whereRaw('LOWER(name)="'.strtolower($variation_template_name).'"')
+                                                        ->whereRaw('LOWER(name) = ?', [strtolower($variation_template_name)])
                                                         ->with(['values'])
                                                         ->first();
                     if (empty($variation_template)) {
@@ -144,7 +144,7 @@ class ProductUtil extends Util
                     } else {
                         if (! empty($variation_template)) {
                             $variation_value = VariationValueTemplate::where('variation_template_id', $variation_template->id)
-                                ->whereRaw('LOWER(name)="'.$variation_value_name.'"')
+                                ->whereRaw('LOWER(name) = ?', [strtolower($variation_value_name)])
                                 ->first();
                             if (empty($variation_value)) {
                                 $variation_value = VariationValueTemplate::create([
@@ -248,7 +248,7 @@ class ProductUtil extends Util
 
                     if (! empty($product_variation->variation_template_id)) {
                         $variation_value = VariationValueTemplate::where('variation_template_id', $product_variation->variation_template_id)
-                                ->whereRaw('LOWER(name)="'.$v['value'].'"')
+                                ->whereRaw('LOWER(name) = ?', [strtolower($v['value'])])
                                 ->first();
                         if (empty($variation_value)) {
                             $variation_value = VariationValueTemplate::create([
@@ -1562,8 +1562,8 @@ class ProductUtil extends Util
                             }
                         })
                             ->orWhere(function ($sub_q) use ($product) {
-                                $sub_q->whereRaw('(brand_id="'.$product->brand_id.'" AND category_id IS NULL)')
-                                ->orWhereRaw('(category_id="'.$product->category_id.'" AND brand_id IS NULL)');
+                                $sub_q->whereRaw('(brand_id = ? AND category_id IS NULL)', [$product->brand_id])
+                                ->orWhereRaw('(category_id = ? AND brand_id IS NULL)', [$product->category_id]);
                             });
 
                         if (! empty($variation_id)) {
@@ -1732,7 +1732,7 @@ class ProductUtil extends Util
             );
 
         if (! empty($price_group_id)) {
-            $query->addSelect(DB::raw('IF (VGP.price_type = "fixed", VGP.price_inc_tax, VGP.price_inc_tax * variations.sell_price_inc_tax / 100) as variation_group_price'));
+            $query->addSelect(DB::raw("CASE WHEN vgp.price_type = 'fixed' THEN vgp.price_inc_tax ELSE vgp.price_inc_tax * variations.sell_price_inc_tax / 100 END as variation_group_price"));
         }
 
         if (in_array('lot', $search_fields)) {

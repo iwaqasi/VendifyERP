@@ -504,7 +504,7 @@ class CashRegisterUtil extends Util
                 ->where('transactions.status', 'final')
                 ->select(
                     DB::raw('SUM(tax_amount) as total_tax'),
-                    DB::raw('SUM(IF(discount_type = "percentage", total_before_tax*discount_amount/100, discount_amount)) as total_discount'),
+                    DB::raw("SUM(CASE WHEN discount_type = 'percentage' THEN total_before_tax*discount_amount/100 ELSE discount_amount END) as total_discount"),
                     DB::raw('SUM(final_total) as total_sales'),
                     DB::raw('SUM(shipping_charges) as total_shipping_charges')
                 )

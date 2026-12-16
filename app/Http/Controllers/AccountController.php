@@ -293,7 +293,7 @@ class AccountController extends Controller
                     ->where('A.business_id', $business_id)
                     ->where('A.id', $id)
                     ->select([
-                        DB::raw('SUM(IF(account_transactions.type="credit", account_transactions.amount, -1 * account_transactions.amount)) as prev_bal'), ])
+                        DB::raw("SUM(CASE WHEN account_transactions.type = 'credit' THEN account_transactions.amount ELSE -1 * account_transactions.amount END) as prev_bal"), ])
                     ->where('account_transactions.operation_date', '<', $start_date)
                     ->whereNull('account_transactions.deleted_at');
             if (! empty(request()->input('type'))) {

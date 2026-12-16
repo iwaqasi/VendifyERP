@@ -24,23 +24,29 @@ class SaleReturnService
 
         return DB::transaction(function () use ($transaction, $businessId, $userId, $payload, &$totalReturnAmount, &$returnLines) {
             foreach ($payload['return_items'] as $item) {
+                $qty = round((float) ($item['quantity'] ?? 0), 4);
+                if ($qty <= 0) {
+                    throw new InvalidArgumentException('Return quantity must be greater than zero.');
+                }
+
                 $sellLine = TransactionSellLine::where('transaction_id', $transaction->id)
                     ->where('id', $item['sell_line_id'])
+                    ->lockForUpdate()
                     ->first();
 
                 if (! $sellLine) {
                     throw new InvalidArgumentException('Sell line not found: ' . $item['sell_line_id']);
                 }
 
-                $returnable = (float) $sellLine->quantity - (float) ($sellLine->quantity_returned ?? 0);
-                if ((float) $item['quantity'] > $returnable) {
+                $returnable = round((float) $sellLine->quantity - (float) ($sellLine->quantity_returned ?? 0), 4);
+                if ($qty > $returnable) {
                     throw new InvalidArgumentException('Cannot return more than purchased. Returnable: ' . $returnable);
                 }
 
-                $lineReturnAmount = (float) $item['quantity'] * (float) $sellLine->unit_price;
-                $totalReturnAmount += $lineReturnAmount;
+                $lineReturnAmount = round($qty * (float) $sellLine->unit_price, 4);
+                $totalReturnAmount = round($totalReturnAmount + $lineReturnAmount, 4);
 
-                $sellLine->quantity_returned = (float) ($sellLine->quantity_returned ?? 0) + (float) $item['quantity'];
+                $sellLine->quantity_returned = round((float) ($sellLine->quantity_returned ?? 0) + $qty, 4);
                 $sellLine->save();
 
                 // Restore inventory if stock management is enabled on this product
@@ -48,7 +54,7 @@ class SaleReturnService
                 if ($product && $product->enable_stock) {
                     VariationLocationDetails::where('variation_id', $sellLine->variation_id)
                         ->where('location_id', $transaction->location_id)
-                        ->increment('qty_available', $item['quantity']);
+                        ->increment('qty_available', $qty);
                 }
 
                 $returnLines[] = [

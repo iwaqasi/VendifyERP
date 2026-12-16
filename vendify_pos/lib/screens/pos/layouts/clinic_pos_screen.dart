@@ -13,11 +13,13 @@ import 'package:vendify_pos/screens/pos/widgets/cart_panel.dart';
 import 'package:vendify_pos/screens/pos/payment_screen.dart';
 import 'package:vendify_pos/screens/login/pin_screen.dart';
 import 'package:vendify_pos/screens/pos/customer_selection_sheet.dart';
+import 'package:vendify_pos/screens/pos/daily_register_screen.dart';
+import 'package:vendify_pos/screens/pos/invoice_history_screen.dart';
+import 'package:vendify_pos/screens/settings/settings_screen.dart';
+import 'package:vendify_pos/screens/pos/widgets/print_settings_dialog.dart';
+import 'package:vendify_pos/screens/pos/widgets/pos_top_bar.dart';
 import 'package:vendify_pos/screens/pos/widgets/sync_center_dialog.dart';
 import 'package:vendify_pos/screens/pos/widgets/sync_status_badge.dart';
-import 'package:vendify_pos/screens/pos/widgets/diagnostics_dialog.dart';
-import 'package:vendify_pos/screens/pos/widgets/audit_trail_dialog.dart';
-import 'package:vendify_pos/screens/pos/widgets/locale_toggle_button.dart';
 
 class ClinicPosScreen extends ConsumerStatefulWidget {
   final String businessType;
@@ -482,121 +484,63 @@ class _ClinicPosScreenState extends ConsumerState<ClinicPosScreen> {
   }
 
   Widget _buildTopBar() {
-    return Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: AppTheme.md),
-      decoration: const BoxDecoration(
-        color: AppTheme.surface,
-        border: Border(bottom: BorderSide(color: AppTheme.border)),
-      ),
-      child: Row(
-        children: [
+    return PosTopBar(
+      verticalLabel: 'CLINIC',
+      verticalIcon: Icons.local_hospital,
+      accentColor: const Color(0xFF00BCD4),
+      extraActions: [
+        if (_hasInsurance) ...[
           Container(
-            width: 36,
-            height: 36,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Color(0xFF00BCD4).withValues(alpha: 0.1),
+              color: AppTheme.success.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppTheme.success),
             ),
-            child: const Icon(Icons.local_hospital, color: Color(0xFF00BCD4), size: 20),
-          ),
-          const SizedBox(width: 12),
-          const Text(
-            'VendifyERP',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: Color(0xFF00BCD4).withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: const Text(
-              'CLINIC',
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF00BCD4),
-              ),
-            ),
-          ),
-          const Spacer(),
-          
-          // Insurance badge
-          if (_hasInsurance)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: AppTheme.success.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppTheme.success),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.health_and_safety, size: 16, color: AppTheme.success),
-                  const SizedBox(width: 6),
-                  Text(
-                    _insuranceProvider,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.success,
-                    ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.health_and_safety, size: 16, color: AppTheme.success),
+                const SizedBox(width: 6),
+                Text(
+                  _insuranceProvider,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.success,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          
-          const SizedBox(width: 16),
-          
-          IconButton(
-            icon: Icon(
-              _showAppointmentSidebar ? Icons.calendar_view_day : Icons.calendar_today,
-              color: AppTheme.textSecondary,
-              size: 22,
-            ),
-            onPressed: () => setState(() => _showAppointmentSidebar = !_showAppointmentSidebar),
-            tooltip: 'Toggle Appointments',
-          ),
-          IconButton(
-            icon: const Icon(Icons.inventory_2_outlined, color: AppTheme.textSecondary, size: 22),
-            onPressed: _openInventory,
-            tooltip: 'Inventory',
           ),
           const SizedBox(width: 8),
-          const SyncStatusBadge(),
-          const SizedBox(width: 6),
-          IconButton(
-            icon: const Icon(Icons.sync_alt, color: AppTheme.textSecondary, size: 20),
-            onPressed: () => SyncCenterDialog.show(context),
-            tooltip: 'Sync Center',
-          ),
-          IconButton(
-            icon: const Icon(Icons.bug_report_outlined, color: AppTheme.textSecondary, size: 20),
-            onPressed: () => DiagnosticsDialog.show(context),
-            tooltip: 'Diagnostics & Logs',
-          ),
-          IconButton(
-            icon: const Icon(Icons.shield_outlined, color: AppTheme.textSecondary, size: 20),
-            onPressed: () => AuditTrailDialog.show(context, _posService),
-            tooltip: 'Audit Trail & Activity Logs',
-          ),
-          const SizedBox(width: 4),
-          const LocaleToggleButton(),
-          const SizedBox(width: 4),
-          IconButton(
-            icon: const Icon(Icons.logout, color: AppTheme.textSecondary, size: 22),
-            onPressed: _logout,
-            tooltip: 'Logout',
-          ),
         ],
+        IconButton(
+          icon: Icon(
+            _showAppointmentSidebar ? Icons.calendar_view_day : Icons.calendar_today,
+            color: AppTheme.textSecondary,
+            size: 21,
+          ),
+          onPressed: () => setState(() => _showAppointmentSidebar = !_showAppointmentSidebar),
+          tooltip: 'Toggle Appointments',
+        ),
+      ],
+      onInvoices: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const InvoiceHistoryScreen()),
       ),
+      onRegister: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const DailyRegisterScreen()),
+      ),
+      onInventory: _openInventory,
+      onPrintSettings: () => PrintSettingsDialog.show(context),
+      onSyncCenter: () => SyncCenterDialog.show(context),
+      onSettings: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const SettingsScreen()),
+      ).then((_) => _loadData()),
+      onLogout: _logout,
     );
   }
 

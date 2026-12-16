@@ -2733,7 +2733,7 @@ class ReportController extends Controller
                     't.id as transaction_id',
                     't.transaction_date as transaction_date',
                     'transaction_sell_lines.parent_sell_line_id',
-                    DB::raw('DATE_FORMAT(t.transaction_date, "%Y-%m-%d") as formated_date'),
+                    DB::raw("DATE_FORMAT(t.transaction_date, '%Y-%m-%d') as formated_date"),
                     DB::raw("(SELECT SUM(vld.qty_available) FROM variation_location_details as vld WHERE vld.variation_id=v.id $vld_str) as current_stock"),
                     DB::raw('SUM(transaction_sell_lines.quantity - transaction_sell_lines.quantity_returned) as total_qty_sold'),
                     'u.short_name as unit',
@@ -3516,8 +3516,8 @@ class ReportController extends Controller
                         'discount_amount',
                         'discount_type',
                         'tax_amount',
-                        DB::raw('DATE_FORMAT(transaction_date, "%Y/%m") as purchase_year_month'),
-                        DB::raw('DATE_FORMAT(transaction_date, "%d") as purchase_day')
+                        DB::raw("DATE_FORMAT(transaction_date, '%Y/%m') as purchase_year_month"),
+                        DB::raw("DATE_FORMAT(transaction_date, '%d') as purchase_day")
                     )
                     ->groupBy('transactions.id');
 

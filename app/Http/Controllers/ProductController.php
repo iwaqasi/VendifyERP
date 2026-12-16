@@ -1399,7 +1399,7 @@ class ProductController extends Controller
                     'products.enable_stock',
                     'products.sku',
                     'products.id as id',
-                    DB::raw('CONCAT(products.name, " - ", products.sku) as text')
+                    DB::raw("CONCAT(products.name, ' - ', products.sku) as text")
                 )
                     ->orderBy('products.name')
                     ->get();

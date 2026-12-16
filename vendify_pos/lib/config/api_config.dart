@@ -20,8 +20,8 @@ class ApiConfig {
     return 'http://10.0.2.2:8000/api';
   }
 
-  static const String appVersion = '2.1.0';
-  static const String appBuild = '6';
+  static const String appVersion = '2.2.0';
+  static const String appBuild = '7';
 
   static String get downloadApkUrl {
     if (kIsWeb) {

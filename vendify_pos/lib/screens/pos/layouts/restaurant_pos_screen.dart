@@ -13,13 +13,14 @@ import 'package:vendify_pos/screens/pos/widgets/cart_panel.dart';
 import 'package:vendify_pos/screens/pos/payment_screen.dart';
 import 'package:vendify_pos/screens/login/pin_screen.dart';
 import 'package:vendify_pos/screens/pos/daily_register_screen.dart';
+import 'package:vendify_pos/screens/pos/invoice_history_screen.dart';
+import 'package:vendify_pos/screens/settings/settings_screen.dart';
+import 'package:vendify_pos/screens/pos/widgets/print_settings_dialog.dart';
+import 'package:vendify_pos/screens/pos/widgets/pos_top_bar.dart';
 import 'package:vendify_pos/screens/pos/customer_selection_sheet.dart';
 import 'package:vendify_pos/screens/pos/widgets/sync_center_dialog.dart';
 import 'package:vendify_pos/screens/pos/widgets/sync_status_badge.dart';
-import 'package:vendify_pos/screens/pos/widgets/diagnostics_dialog.dart';
-import 'package:vendify_pos/screens/pos/widgets/audit_trail_dialog.dart';
 import 'package:vendify_pos/services/print_service.dart';
-import 'package:vendify_pos/screens/pos/widgets/locale_toggle_button.dart';
 
 class RestaurantPosScreen extends ConsumerStatefulWidget {
   final String businessType;
@@ -542,112 +543,44 @@ class _RestaurantPosScreenState extends ConsumerState<RestaurantPosScreen> {
   }
 
   Widget _buildTopBar() {
-    return Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: AppTheme.md),
-      decoration: const BoxDecoration(
-        color: AppTheme.surface,
-        border: Border(bottom: BorderSide(color: AppTheme.border)),
+    return PosTopBar(
+      verticalLabel: 'RESTAURANT',
+      verticalIcon: Icons.restaurant,
+      accentColor: const Color(0xFF4CAF50),
+      extraActions: [
+        _buildOrderTypeButton('dine_in', Icons.restaurant_menu, 'Dine-in'),
+        const SizedBox(width: 6),
+        _buildOrderTypeButton('takeaway', Icons.takeout_dining, 'Takeaway'),
+        const SizedBox(width: 6),
+        _buildOrderTypeButton('delivery', Icons.delivery_dining, 'Delivery'),
+        const SizedBox(width: 10),
+        ElevatedButton.icon(
+          onPressed: _sendToKOT,
+          icon: const Icon(Icons.kitchen, size: 17),
+          label: const Text('Send KOT'),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppTheme.warning,
+            foregroundColor: Colors.white,
+          ),
+        ),
+        const SizedBox(width: 10),
+      ],
+      onInvoices: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const InvoiceHistoryScreen()),
       ),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Color(0xFF4CAF50).withValues(alpha: 0.1),
-            ),
-            child: const Icon(Icons.restaurant, color: Color(0xFF4CAF50), size: 20),
-          ),
-          const SizedBox(width: 12),
-          const Text(
-            'VendifyERP',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: Color(0xFF4CAF50).withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: const Text(
-              'RESTAURANT',
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF4CAF50),
-              ),
-            ),
-          ),
-          const Spacer(),
-          
-          // Order type selector
-          _buildOrderTypeButton('dine_in', Icons.restaurant_menu, 'Dine-in'),
-          const SizedBox(width: 8),
-          _buildOrderTypeButton('takeaway', Icons.takeout_dining, 'Takeaway'),
-          const SizedBox(width: 8),
-          _buildOrderTypeButton('delivery', Icons.delivery_dining, 'Delivery'),
-          
-          const SizedBox(width: 16),
-          
-          // KOT button
-          ElevatedButton.icon(
-            onPressed: _sendToKOT,
-            icon: const Icon(Icons.kitchen, size: 18),
-            label: const Text('Send KOT'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.warning,
-              foregroundColor: Colors.white,
-            ),
-          ),
-          const SizedBox(width: 16),
-          
-          IconButton(
-            icon: const Icon(Icons.account_balance_wallet, color: AppTheme.textSecondary, size: 22),
-            onPressed: () {
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const DailyRegisterScreen()));
-            },
-            tooltip: 'Daily Register',
-          ),
-          IconButton(
-            icon: const Icon(Icons.inventory_2_outlined, color: AppTheme.textSecondary, size: 22),
-            onPressed: _openInventory,
-            tooltip: 'Inventory',
-          ),
-          const SizedBox(width: 8),
-          const SyncStatusBadge(),
-          const SizedBox(width: 6),
-          IconButton(
-            icon: const Icon(Icons.sync_alt, color: AppTheme.textSecondary, size: 20),
-            onPressed: () => SyncCenterDialog.show(context),
-            tooltip: 'Sync Center',
-          ),
-          IconButton(
-            icon: const Icon(Icons.bug_report_outlined, color: AppTheme.textSecondary, size: 20),
-            onPressed: () => DiagnosticsDialog.show(context),
-            tooltip: 'Diagnostics & Logs',
-          ),
-          IconButton(
-            icon: const Icon(Icons.shield_outlined, color: AppTheme.textSecondary, size: 20),
-            onPressed: () => AuditTrailDialog.show(context, _posService),
-            tooltip: 'Audit Trail & Activity Logs',
-          ),
-          const SizedBox(width: 4),
-          const LocaleToggleButton(),
-          const SizedBox(width: 4),
-          IconButton(
-            icon: const Icon(Icons.logout, color: AppTheme.textSecondary, size: 22),
-            onPressed: _logout,
-            tooltip: 'Logout',
-          ),
-        ],
+      onRegister: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const DailyRegisterScreen()),
       ),
+      onInventory: _openInventory,
+      onPrintSettings: () => PrintSettingsDialog.show(context),
+      onSyncCenter: () => SyncCenterDialog.show(context),
+      onSettings: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const SettingsScreen()),
+      ).then((_) => _loadData()),
+      onLogout: _logout,
     );
   }
 
