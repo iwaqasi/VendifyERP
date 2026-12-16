@@ -82,7 +82,9 @@ class ContactUtil extends Util
                         DB::raw("SUM(IF(t.type = 'opening_balance', final_total, 0)) as opening_balance"),
                         DB::raw("SUM(IF(t.type = 'opening_balance', (SELECT SUM(amount) FROM transaction_payments WHERE transaction_payments.transaction_id=t.id), 0)) as opening_balance_paid"),
                         'contacts.*'
-                    )->first();
+                    )
+                    ->groupBy('contacts.id')
+                    ->first();
 
         return $contact;
     }
