@@ -18,11 +18,17 @@ class Business extends Model
             if (empty($business->slug)) {
                 $business->slug = static::generateUniqueSlug($business->name);
             }
+            if (empty($business->tenant_uuid)) {
+                $business->tenant_uuid = (string) Str::uuid();
+            }
         });
 
         static::updating(function ($business) {
             if (empty($business->slug) && !empty($business->name)) {
                 $business->slug = static::generateUniqueSlug($business->name, $business->id);
+            }
+            if (empty($business->tenant_uuid)) {
+                $business->tenant_uuid = (string) Str::uuid();
             }
         });
     }

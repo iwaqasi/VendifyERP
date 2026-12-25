@@ -16,13 +16,29 @@ class AuthController extends BaseApiController
         $request->validate([
             'email' => 'required|string',
             'password' => 'required|string',
+            'tenant_uuid' => 'nullable|string|max:64',
         ]);
 
         $identifier = $request->email;
+        $tenantUuid = trim((string) $request->input('tenant_uuid', ''));
 
-        $user = \App\User::where('email', $identifier)
-            ->orWhere('username', $identifier)
-            ->first();
+        $tenantBusinessId = null;
+        if ($tenantUuid !== '') {
+            $tenant = \App\Business::where('tenant_uuid', $tenantUuid)->first();
+            if (! $tenant) {
+                return $this->errorResponse('Invalid Tenant ID.', 401);
+            }
+            $tenantBusinessId = $tenant->id;
+        }
+
+        $userQuery = \App\User::where(function ($q) use ($identifier) {
+            $q->where('email', $identifier)
+                ->orWhere('username', $identifier);
+        });
+        if ($tenantBusinessId !== null) {
+            $userQuery->where('business_id', $tenantBusinessId);
+        }
+        $user = $userQuery->first();
 
         if (!$user || !Hash::check($request->password, $user->password)) {
             return $this->errorResponse('The provided credentials are incorrect.', 401);
@@ -32,25 +48,35 @@ class AuthController extends BaseApiController
             return $this->errorResponse('Your account has been deactivated.', 403);
         }
 
-        // Business is auto-detected from the user — no need to enter business_id
         return $this->createTokenResponse($user, $request);
     }
 
     /**
-     * Login with staff PIN
-     * Uses the existing service_staff_pin field on the users table
+     * Login with staff PIN scoped to Tenant UUID (or legacy business_id).
+     * Gives every tenant its own full 0000-9999 PIN namespace.
      *
      * @bodyParam pin string required 4-digit PIN. Example: 1234
-     * @bodyParam business_id int required Business ID. Example: 1
+     * @bodyParam tenant_uuid string Tenant UUID bound to this terminal.
+     * @bodyParam business_id int Legacy numeric Business ID (optional when tenant_uuid is sent).
      */
     public function loginByPin(Request $request): JsonResponse
     {
         $request->validate([
             'pin' => 'required|string',
-            'business_id' => 'required|integer|exists:business,id',
+            'tenant_uuid' => 'nullable|string|max:64|required_without:business_id',
+            'business_id' => 'nullable|integer|required_without:tenant_uuid',
         ]);
 
-        $user = \App\User::where('business_id', $request->business_id)
+        $businessId = $request->input('business_id');
+        if ($tenantUuid = trim((string) $request->input('tenant_uuid', ''))) {
+            $business = \App\Business::where('tenant_uuid', $tenantUuid)->first();
+            if (! $business) {
+                return $this->errorResponse('Invalid Tenant ID.', 401);
+            }
+            $businessId = $business->id;
+        }
+
+        $user = \App\User::where('business_id', $businessId)
             ->where('is_enable_service_staff_pin', 1)
             ->where('service_staff_pin', $request->pin)
             ->where('status', 'active')
@@ -125,6 +151,7 @@ class AuthController extends BaseApiController
                 'name' => $user->user_full_name ?? trim($user->first_name . ' ' . $user->last_name),
                 'email' => $user->email,
                 'business_id' => $user->business_id,
+                'tenant_uuid' => $business->tenant_uuid ?? null,
                 'business_name' => $business->name ?? null,
                 'business_slug' => $business->slug ?? null,
                 'business_type' => $business->business_type ?? 'retail',
