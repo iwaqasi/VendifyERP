@@ -117,11 +117,7 @@
                 </a>
 
                 <div class="tw-flex tw-items-center tw-gap-3">
-                    @if (config('constants.SHOW_REPAIR_STATUS_LOGIN_SCREEN') && Route::has('repair-status'))
-                        <a href="{{ action([\Modules\Repair\Http\Controllers\CustomerRepairStatusController::class, 'index']) }}">
-                            @lang('repair::lang.repair_status')
-                        </a>
-                    @endif
+                    {{-- Repair Status is reserved for the future Merchant Landing Page --}}
 
                     @if (Route::has('member_scanner'))
                         <a href="{{ action([\Modules\Gym\Http\Controllers\MemberController::class, 'member_scanner']) }}">
@@ -135,11 +131,6 @@
                                 class="btn-outline-sm">
                                 {{ __('business.register') }}
                             </a>
-                            @if (Route::has('pricing') && config('app.env') != 'demo' && $request->segment(1) != 'pricing')
-                                <a href="{{ action([\Modules\Superadmin\Http\Controllers\PricingController::class, 'index']) }}">
-                                    @lang('superadmin::lang.pricing')
-                                </a>
-                            @endif
                         @endif
                     @endif
 

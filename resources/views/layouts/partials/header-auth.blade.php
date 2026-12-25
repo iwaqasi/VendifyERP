@@ -17,12 +17,7 @@
                     style="font-family: var(--vf-font-heading);">{{ config('app.name') }}</span>
             </a>
 
-            @if(config('constants.SHOW_REPAIR_STATUS_LOGIN_SCREEN') && Route::has('repair-status'))
-                <a class="tw-text-white tw-font-medium tw-text-sm md:tw-text-base hover:tw-text-white"
-                    href="{{ action([\Modules\Repair\Http\Controllers\CustomerRepairStatusController::class, 'index']) }}">
-                    @lang('repair::lang.repair_status')
-                </a>
-            @endif
+            {{-- Repair Status is reserved for the future Merchant Landing Page --}}
                         
             @if(Route::has('member_scanner'))
                 <a class="tw-text-white tw-font-medium tw-text-sm md:tw-text-base hover:tw-text-white"
@@ -47,12 +42,6 @@
                         <a href="{{route('business.getRegister')}}@if(!empty(request()->lang)){{'?lang='.request()->lang}}@endif"
                             class="tw-text-white tw-font-medium tw-text-sm md:tw-text-base hover:tw-text-white">{{ __('business.register') }}
                         </a>
-
-                        <!-- pricing url -->
-                        @if (Route::has('pricing') && config('app.env') != 'demo' && $request->segment(1) != 'pricing')
-                            <a class="tw-text-white tw-font-medium tw-text-sm md:tw-text-base hover:tw-text-white"
-                                href="{{ action([\Modules\Superadmin\Http\Controllers\PricingController::class, 'index']) }}">@lang('superadmin::lang.pricing')</a>
-                        @endif
                     @endif
                 @endif
             </div>

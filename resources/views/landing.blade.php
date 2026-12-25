@@ -859,7 +859,15 @@
                 </p>
             </div>
 
-            {{-- Duration Toggle --}}
+            @php
+                $packagesCollection = collect($packages);
+                $hasMonthlyPackages = $packagesCollection->contains(fn ($p) => $p->interval === 'months');
+                $hasYearlyPackages = $packagesCollection->contains(fn ($p) => $p->interval === 'years');
+                $showDurationToggle = $hasMonthlyPackages && $hasYearlyPackages;
+            @endphp
+
+            {{-- Duration Toggle (only shown when both Monthly and Annual packages exist) --}}
+            @if ($showDurationToggle)
             <div style="text-align: center; margin-bottom: 2.5rem;">
                 <div style="display: inline-flex; align-items: center; gap: 12px; background: #fff; padding: 8px 16px; border-radius: 100px; border: 1px solid var(--vf-border);">
                     <span id="lpMonthlyLabel" style="font-weight: 600; color: var(--vf-primary); cursor: pointer;" onclick="lpSwitchDuration('months')">Monthly</span>
@@ -871,14 +879,15 @@
                     <span id="lpYearlyLabel" style="font-weight: 500; color: var(--vf-muted); cursor: pointer;" onclick="lpSwitchDuration('years')">Annual <span style="color: var(--vf-accent); font-size: 0.75rem; font-weight: 700;">SAVE 20%</span></span>
                 </div>
             </div>
+            @endif
 
             <div class="lp-pricing-grid" id="lpPricingGrid">
                 @foreach ($packages as $index => $package)
                     @php
                         $is_popular = $package->mark_package_as_popular == 1;
-                        $interval_label = $package->interval === 'years' ? 'year' : 'month';
+                        $interval_label = $package->interval === 'years' ? 'year' : ($package->interval === 'days' ? 'day' : 'month');
                     @endphp
-                    <div class="lp-price-card {{ $is_popular ? 'popular' : '' }}" data-interval="{{ $package->interval }}">
+                    <div class="lp-price-card {{ $is_popular ? 'popular' : '' }}" data-interval="{{ $package->interval }}" data-is-free="{{ $package->price == 0 ? '1' : '0' }}">
                         @if ($is_popular)
                             <div class="lp-price-popular">Most Popular</div>
                         @endif
@@ -1024,6 +1033,10 @@
             const dot = document.getElementById('lpToggleDot');
             const cards = document.querySelectorAll('.lp-price-card[data-interval]');
 
+            if (!toggle || !cards.length) {
+                return;
+            }
+
             if (interval === 'years') {
                 toggle.checked = true;
                 dot.style.transform = 'translateX(22px)';
@@ -1040,9 +1053,14 @@
                 yearlyLabel.style.color = 'var(--vf-muted)';
             }
 
-            // Show/hide cards based on interval
+            // Show cards matching the selected interval (always keep Free plans visible if none exist for the selected interval)
+            const hasFreeInInterval = Array.from(cards).some(
+                (c) => c.dataset.interval === interval && c.dataset.isFree === '1'
+            );
+
             cards.forEach(function(card) {
-                if (card.dataset.interval === interval) {
+                const isFreeFallback = card.dataset.isFree === '1' && !hasFreeInInterval;
+                if (card.dataset.interval === interval || isFreeFallback) {
                     card.style.display = '';
                 } else {
                     card.style.display = 'none';
@@ -1050,9 +1068,12 @@
             });
         }
 
-        // Initialize pricing display
+        // Initialize pricing display when the Monthly/Annual toggle is present
         document.addEventListener('DOMContentLoaded', function() {
-            lpSwitchDuration('months');
+            const toggle = document.getElementById('lpDurationToggle');
+            if (toggle) {
+                lpSwitchDuration('months');
+            }
         });
 
         // Smooth scroll for anchor links

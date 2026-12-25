@@ -32,19 +32,12 @@ class PricingController extends Controller
      */
     public function index()
     {
-        $packages = Package::listPackages(true);
-
-        //Get all module permissions and convert them into name => label
-        $permissions = $this->moduleUtil->getModuleData('superadmin_package');
-        $permission_formatted = [];
-        foreach ($permissions as $permission) {
-            foreach ($permission as $details) {
-                $permission_formatted[$details['name']] = $details['label'];
-            }
+        // Pricing is displayed directly on the main landing page (#pricing).
+        if (auth()->check()) {
+            return redirect('/subscription');
         }
 
-        return view('superadmin::pricing.index')
-            ->with(compact('packages', 'permission_formatted'));
+        return redirect(url('/#pricing'));
     }
 
     public function package_duration_update(Request $request)
