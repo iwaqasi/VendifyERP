@@ -44,6 +44,7 @@
     </div>
 @stop
 @section('javascript')
+    <script src="{{ asset('js/register_geo.js?v=' . ($asset_v ?? 1)) }}"></script>
     <script type="text/javascript">
         $(document).ready(function() {
             $('.change_lang').click(function() {

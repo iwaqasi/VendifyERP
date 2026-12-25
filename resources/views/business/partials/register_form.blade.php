@@ -180,7 +180,13 @@
         <span class="input-group-addon">
             <i class="fa fa-globe"></i>
         </span>
-        {!! Form::text('country', null, ['class' => 'form-control','placeholder' => __('business.country'), 'required']); !!}
+        <select name="country" id="country" class="form-control select2_geo"
+            data-geo-url="{{ asset('js/geo_locations.json?v=1') }}"
+            data-placeholder="{{ __('business.country') }}"
+            data-selected="{{ old('country', '') }}"
+            required>
+            <option value="">{{ __('business.country') }}</option>
+        </select>
     </div>
     </div>
 </div>
@@ -192,7 +198,12 @@
         <span class="input-group-addon">
             <i class="fa fa-map-marker"></i>
         </span>
-        {!! Form::text('state', null, ['class' => 'form-control','placeholder' => __('business.state'), 'required']); !!}
+        <select name="state" id="state" class="form-control select2_geo"
+            data-placeholder="{{ __('business.state') }}"
+            data-selected="{{ old('state', '') }}"
+            required>
+            <option value="">{{ __('business.state') }}</option>
+        </select>
     </div>
     </div>
 </div>
@@ -204,7 +215,12 @@
         <span class="input-group-addon">
             <i class="fa fa-map-marker"></i>
         </span>
-        {!! Form::text('city', null, ['class' => 'form-control','placeholder' => __('business.city'), 'required']); !!}
+        <select name="city" id="city" class="form-control select2_geo"
+            data-placeholder="{{ __('business.city') }}"
+            data-selected="{{ old('city', '') }}"
+            required>
+            <option value="">{{ __('business.city') }}</option>
+        </select>
     </div>
     </div>
 </div>

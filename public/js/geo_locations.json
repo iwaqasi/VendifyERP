@@ -1,0 +1,814 @@
+{
+  "Kuwait": {
+    "tz": "Asia/Kuwait",
+    "currency": "Kuwait",
+    "states": {
+      "Al Asimah (Capital)": ["Kuwait City", "Sharq", "Dasman", "Dasma", "Daiya", "Salhiya", "Mirqab", "Qibla", "Shuwaikh", "Kaifan", "Khaldiya", "Mansouriya", "Qadsiya", "Nuzha", "Faiha", "Adailiya", "Rawda", "Surra", "Yarmouk", "Qurtuba", "Sulaibikhat", "Doha", "Granada"],
+      "Hawalli": ["Hawalli", "Salmiya", "Jabriya", "Mishref", "Bayan", "Salwa", "Rumaithiya", "Shaab", "Bidaa", "Maidan Hawalli", "Hitteen", "Zahra", "Salam", "Shuhada", "Siddiq"],
+      "Farwaniya": ["Farwaniya", "Khaitan", "Ardiya", "Rabiya", "Jleeb Al-Shuyoukh", "Dajeej", "Sabah Al-Nasser", "Andalous", "Firdous", "Omariya", "Rai", "Riggae", "Ishbiliya", "Abdullah Al-Mubarak"],
+      "Ahmadi": ["Ahmadi", "Fahaheel", "Mangaf", "Mahboula", "Abu Halifa", "Fintas", "Egaila", "Sabah Al-Ahmad", "Wafra", "Khairan", "Riqqa", "Hadiya", "Sabahiya", "Jaber Al-Ali"],
+      "Jahra": ["Jahra", "Saad Al-Abdullah", "Sulaibiya", "Qasr", "Naeem", "Oyoun", "Waha", "Taima", "Naseem", "Abdali", "Mutlaa"],
+      "Mubarak Al-Kabeer": ["Mubarak Al-Kabeer", "Sabah Al-Salem", "Qurain", "Qusour", "Adan", "Funaitees", "Masayel", "Abu Fatira", "Messila"]
+    }
+  },
+  "United Arab Emirates": {
+    "tz": "Asia/Dubai",
+    "currency": "United Arab Emirates",
+    "states": {
+      "Dubai": ["Dubai", "Deira", "Bur Dubai", "Jumeirah", "Dubai Marina", "Business Bay", "Downtown Dubai", "Al Barsha", "Jebel Ali", "Al Quoz", "International City", "Silicon Oasis"],
+      "Abu Dhabi": ["Abu Dhabi", "Al Ain", "Al Dhafra", "Khalifa City", "Mussafah", "Yas Island", "Saadiyat Island", "Reem Island"],
+      "Sharjah": ["Sharjah", "Khor Fakkan", "Kalba", "Al Dhaid", "Dibba Al-Hisn"],
+      "Ajman": ["Ajman", "Al Jurf", "Al Nuaimiya", "Al Rashidiya", "Masfout"],
+      "Ras Al Khaimah": ["Ras Al Khaimah", "Al Nakheel", "Al Hamra", "Digdaga"],
+      "Fujairah": ["Fujairah", "Dibba Al-Fujairah", "Masafi"],
+      "Umm Al Quwain": ["Umm Al Quwain", "Falaj Al Mualla"]
+    }
+  },
+  "Saudi Arabia": {
+    "tz": "Asia/Riyadh",
+    "currency": "Saudi Arabia",
+    "states": {
+      "Riyadh": ["Riyadh", "Al Kharj", "Al Majma'ah", "Al Zulfi", "Diriyah", "Dawadmi"],
+      "Makkah": ["Jeddah", "Makkah", "Taif", "Rabigh", "Al Qunfudhah"],
+      "Eastern Province": ["Dammam", "Al Khobar", "Dhahran", "Al Ahsa", "Jubail", "Qatif", "Hafr Al-Batin"],
+      "Madinah": ["Madinah", "Yanbu", "Al Ula", "Badr"],
+      "Asir": ["Abha", "Khamis Mushait", "Bisha", "Namas"],
+      "Qassim": ["Buraidah", "Unaizah", "Ar Rass"],
+      "Tabuk": ["Tabuk", "NEOM", "Duba", "Haql"],
+      "Hail": ["Hail", "Baqaa"],
+      "Jazan": ["Jazan", "Sabya", "Abu Arish"],
+      "Najran": ["Najran", "Sharurah"],
+      "Al Jouf": ["Sakaka", "Dumat Al-Jandal", "Qurayyat"],
+      "Al Baha": ["Al Baha", "Baljurashi"],
+      "Northern Borders": ["Arar", "Rafha", "Turaif"]
+    }
+  },
+  "Qatar": {
+    "tz": "Asia/Qatar",
+    "currency": "Qatar",
+    "states": {
+      "Doha": ["Doha", "West Bay", "The Pearl", "Msheireb", "Al Sadd", "Al Mansoura"],
+      "Al Rayyan": ["Al Rayyan", "Education City", "Al Gharrafa", "Muaither", "Dukhan"],
+      "Al Wakrah": ["Al Wakrah", "Al Wukair", "Mesaieed"],
+      "Al Daayen": ["Lusail", "Al Kheesa", "Umm Qarn"],
+      "Umm Salal": ["Umm Salal Mohammed", "Umm Salal Ali", "Al Kharaitiyat"],
+      "Al Khor": ["Al Khor", "Al Thakhira"],
+      "Al Shamal": ["Madinat ash Shamal", "Al Ruwais"],
+      "Al Shahaniya": ["Al Shahaniya", "Al Jumayliyah"]
+    }
+  },
+  "Bahrain": {
+    "tz": "Asia/Bahrain",
+    "currency": "Bahrain",
+    "states": {
+      "Capital": ["Manama", "Juffair", "Seef", "Adliya", "Hoora", "Diplomatic Area", "Sitra"],
+      "Muharraq": ["Muharraq", "Amwaj Islands", "Hidd", "Busaiteen", "Arad", "Diyar Al Muharraq"],
+      "Northern": ["Budaiya", "Saar", "Hamad Town", "A'ali", "Janabiya", "Barbar"],
+      "Southern": ["Riffa", "Isa Town", "Awali", "Zallaq", "Askar"]
+    }
+  },
+  "Oman": {
+    "tz": "Asia/Muscat",
+    "currency": "Oman",
+    "states": {
+      "Muscat": ["Muscat", "Seeb", "Bawshar", "Mutrah", "Al Amerat", "Quriyat", "Ruwi"],
+      "Dhofar": ["Salalah", "Taqah", "Mirbat", "Thumrait"],
+      "Al Batinah North": ["Sohar", "Shinas", "Liwa", "Saham", "Al Khaburah", "Suwaiq"],
+      "Al Batinah South": ["Rustaq", "Barka", "Al Musannah", "Nakhal"],
+      "Ad Dakhiliyah": ["Nizwa", "Bahla", "Samail", "Izki", "Adam"],
+      "Ash Sharqiyah South": ["Sur", "Jalan Bani Bu Ali", "Masirah"],
+      "Ash Sharqiyah North": ["Ibra", "Al Mudhaibi", "Bidiya"],
+      "Al Buraimi": ["Al Buraimi", "Mahdah"],
+      "Ad Dhahirah": ["Ibri", "Yanqul"],
+      "Musandam": ["Khasab", "Dibba Al-Baya"]
+    }
+  },
+  "Jordan": {
+    "tz": "Asia/Amman",
+    "currency": "Jordan",
+    "states": {
+      "Amman": ["Amman", "Abdoun", "Sweifieh", "Wadi Al-Seer", "Sahab", "Naour"],
+      "Irbid": ["Irbid", "Ar Ramtha", "Bani Kinanah"],
+      "Zarqa": ["Zarqa", "Russeifa", "Azraq"],
+      "Aqaba": ["Aqaba", "Wadi Rum"],
+      "Balqa": ["Al-Salt", "Fuheis", "Deir Alla"],
+      "Madaba": ["Madaba", "Dhiban"],
+      "Karak": ["Al-Karak", "Al-Mazar"],
+      "Jerash": ["Jerash"],
+      "Ajloun": ["Ajloun"],
+      "Mafraq": ["Mafraq"],
+      "Ma'an": ["Ma'an", "Petra"]
+    }
+  },
+  "Egypt": {
+    "tz": "Africa/Cairo",
+    "currency": "Egypt",
+    "states": {
+      "Cairo": ["Cairo", "New Cairo", "Nasr City", "Maadi", "Heliopolis", "Zamalek", "Shubra"],
+      "Giza": ["Giza", "6th of October City", "Sheikh Zayed", "Dokki", "Mohandessin", "Haram"],
+      "Alexandria": ["Alexandria", "Borg El Arab", "Smouha", "Miami"],
+      "Dakahlia": ["Mansoura", "Talkha", "Mit Ghamr"],
+      "Sharqia": ["Zagazig", "10th of Ramadan City", "Bilbeis"],
+      "Gharbia": ["Tanta", "El-Mahalla El-Kubra"],
+      "Qalyubia": ["Banha", "Shubra El Kheima", "Obour"],
+      "Red Sea": ["Hurghada", "El Gouna", "Marsa Alam", "Safaga"],
+      "South Sinai": ["Sharm El Sheikh", "Dahab", "Nuweiba"],
+      "Luxor": ["Luxor", "Esna"],
+      "Aswan": ["Aswan", "Kom Ombo"],
+      "Port Said": ["Port Said"],
+      "Suez": ["Suez"],
+      "Ismailia": ["Ismailia"]
+    }
+  },
+  "Lebanon": {
+    "tz": "Asia/Beirut",
+    "currency": "Lebanon",
+    "states": {
+      "Beirut": ["Beirut", "Hamra", "Achrafieh", "Verdun"],
+      "Mount Lebanon": ["Jounieh", "Byblos", "Baabda", "Aley", "Metn", "Broummana"],
+      "North": ["Tripoli", "Batroun", "Zgharta"],
+      "South": ["Sidon", "Tyre", "Jezzine"],
+      "Bekaa": ["Zahle", "Baalbek", "Chtaura"]
+    }
+  },
+  "Iraq": {
+    "tz": "Asia/Baghdad",
+    "currency": "Iraq",
+    "states": {
+      "Baghdad": ["Baghdad", "Karrada", "Mansour", "Kadhimiya"],
+      "Basra": ["Basra", "Zubair", "Umm Qasr"],
+      "Erbil": ["Erbil", "Soran", "Shaqlawa"],
+      "Sulaymaniyah": ["Sulaymaniyah", "Halabja"],
+      "Nineveh": ["Mosul", "Tal Afar"],
+      "Najaf": ["Najaf", "Kufa"],
+      "Karbala": ["Karbala"],
+      "Kirkuk": ["Kirkuk"],
+      "Duhok": ["Duhok", "Zakho"]
+    }
+  },
+  "Morocco": {
+    "tz": "Africa/Casablanca",
+    "currency": "Morocco",
+    "states": {
+      "Casablanca-Settat": ["Casablanca", "Mohammedia", "El Jadida", "Settat"],
+      "Rabat-Sale-Kenitra": ["Rabat", "Sale", "Kenitra", "Temara"],
+      "Marrakesh-Safi": ["Marrakesh", "Safi", "Essaouira"],
+      "Tanger-Tetouan-Al Hoceima": ["Tangier", "Tetouan", "Al Hoceima", "Larache"],
+      "Fes-Meknes": ["Fes", "Meknes", "Ifrane"],
+      "Souss-Massa": ["Agadir", "Inezgane", "Tiznit"]
+    }
+  },
+  "Tunisia": {
+    "tz": "Africa/Tunis",
+    "currency": "Tunisia",
+    "states": {
+      "Tunis": ["Tunis", "La Marsa", "Carthage", "Le Bardo"],
+      "Ariana": ["Ariana", "La Soukra", "Raoued"],
+      "Sfax": ["Sfax", "Sakiet Ezzit"],
+      "Sousse": ["Sousse", "Hammam Sousse", "Msaken"],
+      "Nabeul": ["Nabeul", "Hammamet", "Kelibia"],
+      "Bizerte": ["Bizerte", "Menzel Bourguiba"]
+    }
+  },
+  "Algeria": {
+    "tz": "Africa/Algiers",
+    "currency": "Algeria",
+    "states": {
+      "Algiers": ["Algiers", "Bab El Oued", "Hydra", "El Harrach"],
+      "Oran": ["Oran", "Es Senia", "Bir El Djir"],
+      "Constantine": ["Constantine", "El Khroub"],
+      "Annaba": ["Annaba", "El Bouni"],
+      "Blida": ["Blida", "Boufarik"],
+      "Setif": ["Setif", "El Eulma"]
+    }
+  },
+  "Turkey": {
+    "tz": "Europe/Istanbul",
+    "currency": "Turkey",
+    "states": {
+      "Istanbul": ["Istanbul", "Kadikoy", "Besiktas", "Sisli", "Beyoglu", "Uskudar", "Bakirkoy"],
+      "Ankara": ["Ankara", "Cankaya", "Kecioren", "Yenimahalle"],
+      "Izmir": ["Izmir", "Konak", "Bornova", "Karsiyaka", "Cesme"],
+      "Antalya": ["Antalya", "Alanya", "Manavgat", "Kemer"],
+      "Bursa": ["Bursa", "Nilufer", "Osmangazi"],
+      "Gaziantep": ["Gaziantep"],
+      "Konya": ["Konya"],
+      "Adana": ["Adana"],
+      "Trabzon": ["Trabzon"]
+    }
+  },
+  "India": {
+    "tz": "Asia/Kolkata",
+    "currency": "India",
+    "states": {
+      "Maharashtra": ["Mumbai", "Pune", "Nagpur", "Thane", "Nashik", "Navi Mumbai", "Aurangabad"],
+      "Delhi": ["New Delhi", "Delhi", "Dwarka", "Rohini", "Saket"],
+      "Karnataka": ["Bengaluru", "Mysuru", "Mangaluru", "Hubballi", "Belagavi"],
+      "Tamil Nadu": ["Chennai", "Coimbatore", "Madurai", "Tiruchirappalli", "Salem"],
+      "Telangana": ["Hyderabad", "Warangal", "Nizamabad", "Secunderabad"],
+      "Gujarat": ["Ahmedabad", "Surat", "Vadodara", "Rajkot", "Gandhinagar"],
+      "Kerala": ["Kochi", "Thiruvananthapuram", "Kozhikode", "Thrissur", "Kannur", "Kollam"],
+      "Uttar Pradesh": ["Lucknow", "Noida", "Ghaziabad", "Kanpur", "Agra", "Varanasi", "Prayagraj"],
+      "West Bengal": ["Kolkata", "Howrah", "Siliguri", "Durgapur"],
+      "Rajasthan": ["Jaipur", "Jodhpur", "Udaipur", "Kota", "Ajmer"],
+      "Punjab": ["Chandigarh", "Ludhiana", "Amritsar", "Jalandhar", "Patiala"],
+      "Haryana": ["Gurugram", "Faridabad", "Panipat", "Ambala"],
+      "Madhya Pradesh": ["Indore", "Bhopal", "Gwalior", "Jabalpur"],
+      "Andhra Pradesh": ["Visakhapatnam", "Vijayawada", "Guntur", "Tirupati"],
+      "Bihar": ["Patna", "Gaya", "Muzaffarpur"],
+      "Goa": ["Panaji", "Margao", "Vasco da Gama"]
+    }
+  },
+  "Pakistan": {
+    "tz": "Asia/Karachi",
+    "currency": "Pakistan",
+    "states": {
+      "Punjab": ["Lahore", "Faisalabad", "Rawalpindi", "Multan", "Gujranwala", "Sialkot", "Bahawalpur", "Sargodha"],
+      "Sindh": ["Karachi", "Hyderabad", "Sukkur", "Larkana", "Mirpurkhas"],
+      "Islamabad Capital Territory": ["Islamabad"],
+      "Khyber Pakhtunkhwa": ["Peshawar", "Mardan", "Abbottabad", "Swat", "Kohat"],
+      "Balochistan": ["Quetta", "Gwadar", "Turbat", "Khuzdar"],
+      "Azad Jammu & Kashmir": ["Muzaffarabad", "Mirpur", "Rawalakot"],
+      "Gilgit-Baltistan": ["Gilgit", "Skardu"]
+    }
+  },
+  "Bangladesh": {
+    "tz": "Asia/Dhaka",
+    "currency": "Bangladesh",
+    "states": {
+      "Dhaka": ["Dhaka", "Gazipur", "Narayanganj", "Savar", "Tangail"],
+      "Chattogram": ["Chattogram", "Cox's Bazar", "Comilla", "Feni"],
+      "Sylhet": ["Sylhet", "Moulvibazar", "Habiganj"],
+      "Rajshahi": ["Rajshahi", "Bogra", "Pabna"],
+      "Khulna": ["Khulna", "Jessore", "Kushtia"],
+      "Rangpur": ["Rangpur", "Dinajpur"],
+      "Barishal": ["Barishal"]
+    }
+  },
+  "Sri Lanka": {
+    "tz": "Asia/Colombo",
+    "currency": "Sri Lanka",
+    "states": {
+      "Western": ["Colombo", "Dehiwala", "Negombo", "Gampaha", "Kalutara"],
+      "Central": ["Kandy", "Matale", "Nuwara Eliya"],
+      "Southern": ["Galle", "Matara", "Hambantota"],
+      "Northern": ["Jaffna", "Vavuniya"],
+      "Eastern": ["Trincomalee", "Batticaloa"]
+    }
+  },
+  "Nepal": {
+    "tz": "Asia/Kathmandu",
+    "currency": "Nepal",
+    "states": {
+      "Bagmati": ["Kathmandu", "Lalitpur", "Bhaktapur", "Bharatpur", "Hetauda"],
+      "Gandaki": ["Pokhara", "Gorkha"],
+      "Lumbini": ["Butwal", "Bhairahawa", "Nepalgunj"],
+      "Koshi": ["Biratnagar", "Dharan", "Itahari"],
+      "Madhesh": ["Janakpur", "Birgunj"]
+    }
+  },
+  "Philippines": {
+    "tz": "Asia/Manila",
+    "currency": "Philippines",
+    "states": {
+      "Metro Manila (NCR)": ["Manila", "Makati", "Quezon City", "Taguig (BGC)", "Pasig", "Mandaluyong", "Pasay", "Paranaque"],
+      "Calabarzon": ["Cavite", "Laguna", "Batangas", "Rizal", "Antipolo", "Santa Rosa"],
+      "Central Visayas": ["Cebu City", "Mandaue", "Lapu-Lapu", "Tagbilaran"],
+      "Davao Region": ["Davao City", "Tagum", "Digos"],
+      "Central Luzon": ["Angeles", "San Fernando", "Olongapo", "Clark"],
+      "Western Visayas": ["Iloilo City", "Bacolod", "Boracay"]
+    }
+  },
+  "Malaysia": {
+    "tz": "Asia/Kuala_Lumpur",
+    "currency": "Malaysia",
+    "states": {
+      "Kuala Lumpur": ["Kuala Lumpur", "Bukit Bintang", "Bangsar", "Mont Kiara", "Cheras"],
+      "Selangor": ["Shah Alam", "Petaling Jaya", "Subang Jaya", "Klang", "Puchong", "Cyberjaya"],
+      "Penang": ["George Town", "Butterworth", "Bayan Lepas"],
+      "Johor": ["Johor Bahru", "Iskandar Puteri", "Batu Pahat", "Muar"],
+      "Perak": ["Ipoh", "Taiping"],
+      "Sabah": ["Kota Kinabalu", "Sandakan", "Tawau"],
+      "Sarawak": ["Kuching", "Miri", "Sibu"],
+      "Melaka": ["Melaka City"]
+    }
+  },
+  "Singapore": {
+    "tz": "Asia/Singapore",
+    "currency": "Singapore",
+    "states": {
+      "Central Region": ["Singapore", "Orchard", "Marina Bay", "Raffles Place", "Bugis", "Novena", "Toa Payoh"],
+      "East Region": ["Tampines", "Bedok", "Changi", "Pasir Ris"],
+      "North Region": ["Woodlands", "Yishun", "Sembawang"],
+      "West Region": ["Jurong East", "Jurong West", "Clementi", "Bukit Batok"],
+      "North-East Region": ["Sengkang", "Punggol", "Hougang", "Serangoon"]
+    }
+  },
+  "Indonesia": {
+    "tz": "Asia/Jakarta",
+    "currency": "Indonesia",
+    "states": {
+      "DKI Jakarta": ["Central Jakarta", "South Jakarta", "West Jakarta", "North Jakarta", "East Jakarta"],
+      "West Java": ["Bandung", "Bekasi", "Depok", "Bogor"],
+      "East Java": ["Surabaya", "Malang", "Sidoarjo"],
+      "Bali": ["Denpasar", "Kuta", "Ubud", "Seminyak", "Canggu"],
+      "Central Java": ["Semarang", "Surakarta (Solo)"],
+      "Banten": ["Tangerang", "South Tangerang", "Serang"],
+      "North Sumatra": ["Medan", "Binjai"]
+    }
+  },
+  "Thailand": {
+    "tz": "Asia/Bangkok",
+    "currency": "Thailand",
+    "states": {
+      "Bangkok": ["Bangkok", "Sukhumvit", "Silom", "Sathorn", "Chatuchak"],
+      "Chiang Mai": ["Chiang Mai", "Hang Dong"],
+      "Phuket": ["Phuket", "Patong", "Kata"],
+      "Chonburi": ["Pattaya", "Chonburi", "Si Racha"],
+      "Surat Thani": ["Koh Samui", "Surat Thani"]
+    }
+  },
+  "Vietnam": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "currency": "Vietnam",
+    "states": {
+      "Ho Chi Minh City": ["Ho Chi Minh City", "Thu Duc", "District 1", "District 7"],
+      "Hanoi": ["Hanoi", "Hoan Kiem", "Cau Giay", "Tay Ho"],
+      "Da Nang": ["Da Nang", "Hoi An"],
+      "Hai Phong": ["Hai Phong"],
+      "Can Tho": ["Can Tho"]
+    }
+  },
+  "China": {
+    "tz": "Asia/Shanghai",
+    "currency": "China",
+    "states": {
+      "Shanghai": ["Shanghai", "Pudong", "Jing'an", "Xuhui"],
+      "Beijing": ["Beijing", "Chaoyang", "Haidian", "Dongcheng"],
+      "Guangdong": ["Guangzhou", "Shenzhen", "Dongguan", "Foshan", "Zhuhai"],
+      "Zhejiang": ["Hangzhou", "Ningbo", "Yiwu", "Wenzhou"],
+      "Jiangsu": ["Nanjing", "Suzhou", "Wuxi"],
+      "Sichuan": ["Chengdu"]
+    }
+  },
+  "Hong Kong": {
+    "tz": "Asia/Hong_Kong",
+    "currency": "Hong Kong",
+    "states": {
+      "Hong Kong Island": ["Central", "Wan Chai", "Causeway Bay", "Admiralty"],
+      "Kowloon": ["Tsim Sha Tsui", "Mong Kok", "Kwun Tong", "Kowloon Bay"],
+      "New Territories": ["Sha Tin", "Tsuen Wan", "Tuen Mun", "Yuen Long"]
+    }
+  },
+  "Japan": {
+    "tz": "Asia/Tokyo",
+    "currency": "Japan",
+    "states": {
+      "Tokyo": ["Tokyo", "Shibuya", "Shinjuku", "Minato", "Chiyoda", "Setagaya"],
+      "Osaka": ["Osaka", "Sakai", "Suita"],
+      "Kanagawa": ["Yokohama", "Kawasaki"],
+      "Aichi": ["Nagoya"],
+      "Kyoto": ["Kyoto"],
+      "Hokkaido": ["Sapporo"],
+      "Fukuoka": ["Fukuoka"]
+    }
+  },
+  "South Korea": {
+    "tz": "Asia/Seoul",
+    "currency": "South Korea",
+    "states": {
+      "Seoul": ["Seoul", "Gangnam", "Mapo", "Jongno", "Yongsan"],
+      "Busan": ["Busan", "Haeundae"],
+      "Incheon": ["Incheon", "Songdo"],
+      "Gyeonggi": ["Suwon", "Seongnam", "Yongin", "Goyang"],
+      "Daegu": ["Daegu"],
+      "Daejeon": ["Daejeon"]
+    }
+  },
+  "United Kingdom": {
+    "tz": "Europe/London",
+    "currency": "United Kingdom",
+    "states": {
+      "England": ["London", "Manchester", "Birmingham", "Leeds", "Liverpool", "Bristol", "Sheffield", "Newcastle", "Nottingham", "Oxford", "Cambridge", "Reading", "Brighton"],
+      "Scotland": ["Edinburgh", "Glasgow", "Aberdeen", "Dundee", "Inverness"],
+      "Wales": ["Cardiff", "Swansea", "Newport", "Wrexham"],
+      "Northern Ireland": ["Belfast", "Derry", "Lisburn", "Newry"]
+    }
+  },
+  "United States": {
+    "tz": "America/New_York",
+    "currency": "United States",
+    "states": {
+      "California": ["Los Angeles", "San Francisco", "San Diego", "San Jose", "Sacramento", "Fresno", "Irvine", "Oakland"],
+      "New York": ["New York City", "Buffalo", "Rochester", "Albany", "Syracuse", "Yonkers"],
+      "Texas": ["Houston", "Dallas", "Austin", "San Antonio", "Fort Worth", "El Paso", "Plano"],
+      "Florida": ["Miami", "Orlando", "Tampa", "Jacksonville", "Fort Lauderdale", "Naples"],
+      "Illinois": ["Chicago", "Aurora", "Naperville", "Springfield"],
+      "Washington": ["Seattle", "Bellevue", "Tacoma", "Spokane"],
+      "Massachusetts": ["Boston", "Cambridge", "Worcester"],
+      "New Jersey": ["Newark", "Jersey City", "Edison", "Princeton"],
+      "Pennsylvania": ["Philadelphia", "Pittsburgh", "Allentown"],
+      "Georgia": ["Atlanta", "Savannah", "Augusta"],
+      "Michigan": ["Detroit", "Dearborn", "Ann Arbor", "Grand Rapids"],
+      "Virginia": ["Virginia Beach", "Arlington", "Richmond", "Alexandria"],
+      "North Carolina": ["Charlotte", "Raleigh", "Durham"],
+      "Arizona": ["Phoenix", "Scottsdale", "Tucson"],
+      "Colorado": ["Denver", "Boulder", "Colorado Springs"],
+      "Nevada": ["Las Vegas", "Reno", "Henderson"],
+      "Ohio": ["Columbus", "Cleveland", "Cincinnati"],
+      "District of Columbia": ["Washington, D.C."]
+    }
+  },
+  "Canada": {
+    "tz": "America/Toronto",
+    "currency": "Canada",
+    "states": {
+      "Ontario": ["Toronto", "Ottawa", "Mississauga", "Brampton", "Hamilton", "London", "Markham", "Waterloo"],
+      "Quebec": ["Montreal", "Quebec City", "Laval", "Gatineau"],
+      "British Columbia": ["Vancouver", "Surrey", "Burnaby", "Richmond", "Victoria"],
+      "Alberta": ["Calgary", "Edmonton", "Red Deer"],
+      "Manitoba": ["Winnipeg"],
+      "Saskatchewan": ["Saskatoon", "Regina"],
+      "Nova Scotia": ["Halifax"]
+    }
+  },
+  "Australia": {
+    "tz": "Australia/Sydney",
+    "currency": "Australia",
+    "states": {
+      "New South Wales": ["Sydney", "Newcastle", "Wollongong", "Parramatta"],
+      "Victoria": ["Melbourne", "Geelong", "Ballarat"],
+      "Queensland": ["Brisbane", "Gold Coast", "Sunshine Coast", "Cairns"],
+      "Western Australia": ["Perth", "Fremantle", "Bunbury"],
+      "South Australia": ["Adelaide"],
+      "Australian Capital Territory": ["Canberra"],
+      "Tasmania": ["Hobart", "Launceston"]
+    }
+  },
+  "New Zealand": {
+    "tz": "Pacific/Auckland",
+    "currency": "New Zealand",
+    "states": {
+      "Auckland": ["Auckland", "Manukau", "North Shore"],
+      "Wellington": ["Wellington", "Lower Hutt"],
+      "Canterbury": ["Christchurch"],
+      "Waikato": ["Hamilton"],
+      "Otago": ["Dunedin", "Queenstown"]
+    }
+  },
+  "Germany": {
+    "tz": "Europe/Berlin",
+    "currency": "Euro",
+    "states": {
+      "Berlin": ["Berlin"],
+      "Bavaria": ["Munich", "Nuremberg", "Augsburg"],
+      "North Rhine-Westphalia": ["Cologne", "Dusseldorf", "Dortmund", "Essen", "Bonn"],
+      "Hesse": ["Frankfurt", "Wiesbaden", "Kassel"],
+      "Baden-Wurttemberg": ["Stuttgart", "Karlsruhe", "Mannheim", "Freiburg"],
+      "Hamburg": ["Hamburg"],
+      "Lower Saxony": ["Hanover", "Braunschweig"],
+      "Saxony": ["Leipzig", "Dresden"]
+    }
+  },
+  "France": {
+    "tz": "Europe/Paris",
+    "currency": "Euro",
+    "states": {
+      "Ile-de-France": ["Paris", "Boulogne-Billancourt", "Versailles", "Saint-Denis"],
+      "Auvergne-Rhone-Alpes": ["Lyon", "Grenoble", "Saint-Etienne"],
+      "Provence-Alpes-Cote d'Azur": ["Marseille", "Nice", "Cannes", "Toulon"],
+      "Nouvelle-Aquitaine": ["Bordeaux", "Limoges", "Biarritz"],
+      "Occitanie": ["Toulouse", "Montpellier"],
+      "Hauts-de-France": ["Lille"],
+      "Grand Est": ["Strasbourg", "Reims"]
+    }
+  },
+  "Italy": {
+    "tz": "Europe/Rome",
+    "currency": "Euro",
+    "states": {
+      "Lombardy": ["Milan", "Bergamo", "Brescia", "Como"],
+      "Lazio": ["Rome", "Latina"],
+      "Campania": ["Naples", "Salerno"],
+      "Piedmont": ["Turin"],
+      "Veneto": ["Venice", "Verona", "Padua"],
+      "Tuscany": ["Florence", "Pisa", "Siena"],
+      "Emilia-Romagna": ["Bologna", "Parma", "Modena"]
+    }
+  },
+  "Spain": {
+    "tz": "Europe/Madrid",
+    "currency": "Euro",
+    "states": {
+      "Madrid": ["Madrid", "Alcala de Henares", "Getafe"],
+      "Catalonia": ["Barcelona", "Girona", "Tarragona"],
+      "Andalusia": ["Seville", "Malaga", "Marbella", "Granada", "Cordoba"],
+      "Valencia": ["Valencia", "Alicante"],
+      "Basque Country": ["Bilbao", "San Sebastian"]
+    }
+  },
+  "Netherlands": {
+    "tz": "Europe/Amsterdam",
+    "currency": "Euro",
+    "states": {
+      "North Holland": ["Amsterdam", "Haarlem", "Amstelveen"],
+      "South Holland": ["Rotterdam", "The Hague", "Leiden", "Delft"],
+      "Utrecht": ["Utrecht", "Amersfoort"],
+      "North Brabant": ["Eindhoven", "Tilburg", "Breda"]
+    }
+  },
+  "Belgium": {
+    "tz": "Europe/Brussels",
+    "currency": "Euro",
+    "states": {
+      "Brussels": ["Brussels"],
+      "Flanders": ["Antwerp", "Ghent", "Bruges", "Leuven"],
+      "Wallonia": ["Liege", "Charleroi", "Namur"]
+    }
+  },
+  "Switzerland": {
+    "tz": "Europe/Zurich",
+    "currency": "Switzerland",
+    "states": {
+      "Zurich": ["Zurich", "Winterthur"],
+      "Geneva": ["Geneva"],
+      "Basel-Stadt": ["Basel"],
+      "Bern": ["Bern"],
+      "Vaud": ["Lausanne", "Montreux"]
+    }
+  },
+  "Austria": {
+    "tz": "Europe/Vienna",
+    "currency": "Euro",
+    "states": {
+      "Vienna": ["Vienna"],
+      "Styria": ["Graz"],
+      "Upper Austria": ["Linz"],
+      "Salzburg": ["Salzburg"],
+      "Tyrol": ["Innsbruck"]
+    }
+  },
+  "Sweden": {
+    "tz": "Europe/Stockholm",
+    "currency": "Sweden",
+    "states": {
+      "Stockholm": ["Stockholm", "Solna"],
+      "Vastra Gotaland": ["Gothenburg"],
+      "Skane": ["Malmo", "Lund"],
+      "Uppsala": ["Uppsala"]
+    }
+  },
+  "Norway": {
+    "tz": "Europe/Oslo",
+    "currency": "Norway",
+    "states": {
+      "Oslo": ["Oslo"],
+      "Vestland": ["Bergen"],
+      "Rogaland": ["Stavanger"],
+      "Trondelag": ["Trondheim"]
+    }
+  },
+  "Denmark": {
+    "tz": "Europe/Copenhagen",
+    "currency": "Denmark",
+    "states": {
+      "Capital Region": ["Copenhagen", "Frederiksberg"],
+      "Central Denmark": ["Aarhus"],
+      "Southern Denmark": ["Odense"],
+      "North Denmark": ["Aalborg"]
+    }
+  },
+  "Ireland": {
+    "tz": "Europe/Dublin",
+    "currency": "Euro",
+    "states": {
+      "Leinster": ["Dublin", "Kilkenny", "Drogheda"],
+      "Munster": ["Cork", "Limerick", "Waterford"],
+      "Connacht": ["Galway", "Sligo"]
+    }
+  },
+  "Portugal": {
+    "tz": "Europe/Lisbon",
+    "currency": "Euro",
+    "states": {
+      "Lisbon": ["Lisbon", "Cascais", "Sintra"],
+      "Porto": ["Porto", "Vila Nova de Gaia"],
+      "Faro": ["Faro", "Albufeira", "Lagos"]
+    }
+  },
+  "Greece": {
+    "tz": "Europe/Athens",
+    "currency": "Euro",
+    "states": {
+      "Attica": ["Athens", "Piraeus"],
+      "Central Macedonia": ["Thessaloniki"],
+      "Crete": ["Heraklion", "Chania"]
+    }
+  },
+  "Poland": {
+    "tz": "Europe/Warsaw",
+    "currency": "Poland",
+    "states": {
+      "Masovia": ["Warsaw"],
+      "Lesser Poland": ["Krakow"],
+      "Lower Silesia": ["Wroclaw"],
+      "Pomerania": ["Gdansk", "Gdynia"],
+      "Greater Poland": ["Poznan"]
+    }
+  },
+  "South Africa": {
+    "tz": "Africa/Johannesburg",
+    "currency": "South Africa",
+    "states": {
+      "Gauteng": ["Johannesburg", "Pretoria", "Sandton", "Midrand", "Centurion"],
+      "Western Cape": ["Cape Town", "Stellenbosch", "George"],
+      "KwaZulu-Natal": ["Durban", "Pietermaritzburg", "Umhlanga"],
+      "Eastern Cape": ["Gqeberha (Port Elizabeth)", "East London"]
+    }
+  },
+  "Nigeria": {
+    "tz": "Africa/Lagos",
+    "currency": "Nigeria",
+    "states": {
+      "Lagos": ["Lagos", "Ikeja", "Victoria Island", "Lekki", "Surulere"],
+      "Federal Capital Territory": ["Abuja", "Gwarinpa", "Wuse"],
+      "Rivers": ["Port Harcourt"],
+      "Kano": ["Kano"],
+      "Oyo": ["Ibadan"]
+    }
+  },
+  "Kenya": {
+    "tz": "Africa/Nairobi",
+    "currency": "Kenya",
+    "states": {
+      "Nairobi": ["Nairobi", "Westlands", "Karen", "Kilimani"],
+      "Mombasa": ["Mombasa", "Nyali"],
+      "Kisumu": ["Kisumu"],
+      "Nakuru": ["Nakuru"],
+      "Uasin Gishu": ["Eldoret"]
+    }
+  },
+  "Ghana": {
+    "tz": "Africa/Accra",
+    "currency": "Ghana",
+    "states": {
+      "Greater Accra": ["Accra", "Tema", "East Legon"],
+      "Ashanti": ["Kumasi"],
+      "Western": ["Takoradi", "Sekondi"]
+    }
+  },
+  "Ethiopia": {
+    "tz": "Africa/Addis_Ababa",
+    "currency": "Ethiopia",
+    "states": {
+      "Addis Ababa": ["Addis Ababa", "Bole"],
+      "Oromia": ["Adama", "Jimma"],
+      "Amhara": ["Bahir Dar", "Gondar"]
+    }
+  },
+  "Brazil": {
+    "tz": "America/Sao_Paulo",
+    "currency": "Brazil",
+    "states": {
+      "Sao Paulo": ["Sao Paulo", "Campinas", "Santos", "Guarulhos"],
+      "Rio de Janeiro": ["Rio de Janeiro", "Niteroi"],
+      "Minas Gerais": ["Belo Horizonte"],
+      "Distrito Federal": ["Brasilia"],
+      "Parana": ["Curitiba"],
+      "Bahia": ["Salvador"]
+    }
+  },
+  "Mexico": {
+    "tz": "America/Mexico_City",
+    "currency": "Mexico",
+    "states": {
+      "Mexico City": ["Mexico City", "Polanco", "Santa Fe"],
+      "Jalisco": ["Guadalajara", "Zapopan", "Puerto Vallarta"],
+      "Nuevo Leon": ["Monterrey", "San Pedro Garza Garcia"],
+      "Quintana Roo": ["Cancun", "Playa del Carmen", "Tulum"],
+      "Puebla": ["Puebla"]
+    }
+  },
+  "Argentina": {
+    "tz": "America/Argentina/Buenos_Aires",
+    "currency": "Argentina",
+    "states": {
+      "Buenos Aires": ["Buenos Aires", "La Plata", "Mar del Plata"],
+      "Cordoba": ["Cordoba"],
+      "Santa Fe": ["Rosario"],
+      "Mendoza": ["Mendoza"]
+    }
+  },
+  "Colombia": {
+    "tz": "America/Bogota",
+    "currency": "Colombia",
+    "states": {
+      "Bogota": ["Bogota"],
+      "Antioquia": ["Medellin"],
+      "Valle del Cauca": ["Cali"],
+      "Atlantico": ["Barranquilla"],
+      "Bolivar": ["Cartagena"]
+    }
+  },
+  "Chile": {
+    "tz": "America/Santiago",
+    "currency": "Chile",
+    "states": {
+      "Santiago Metropolitan": ["Santiago", "Las Condes", "Providencia"],
+      "Valparaiso": ["Valparaiso", "Vina del Mar"],
+      "Biobio": ["Concepcion"]
+    }
+  },
+  "Cyprus": {
+    "tz": "Asia/Nicosia",
+    "currency": "Euro",
+    "states": {
+      "Nicosia": ["Nicosia"],
+      "Limassol": ["Limassol"],
+      "Larnaca": ["Larnaca"],
+      "Paphos": ["Paphos"]
+    }
+  },
+  "Yemen": {
+    "tz": "Asia/Aden",
+    "currency": "Yemen",
+    "states": {
+      "Sana'a": ["Sana'a"],
+      "Aden": ["Aden"],
+      "Taiz": ["Taiz"],
+      "Hadramaut": ["Mukalla", "Seiyun"]
+    }
+  },
+  "Palestine": {
+    "tz": "Asia/Hebron",
+    "currency": "Jordan",
+    "states": {
+      "West Bank": ["Ramallah", "Nablus", "Hebron", "Bethlehem", "Jericho", "Jenin"],
+      "Gaza": ["Gaza City", "Khan Yunis", "Rafah"]
+    }
+  },
+  "Sudan": {
+    "tz": "Africa/Khartoum",
+    "currency": "Sudan",
+    "states": {
+      "Khartoum": ["Khartoum", "Omdurman", "Bahri"],
+      "Red Sea": ["Port Sudan"],
+      "Gezira": ["Wad Madani"]
+    }
+  },
+  "Tanzania": {
+    "tz": "Africa/Dar_es_Salaam",
+    "currency": "Tanzania",
+    "states": {
+      "Dar es Salaam": ["Dar es Salaam"],
+      "Arusha": ["Arusha"],
+      "Zanzibar": ["Zanzibar City"],
+      "Dodoma": ["Dodoma"]
+    }
+  },
+  "Uganda": {
+    "tz": "Africa/Kampala",
+    "currency": "Uganda",
+    "states": {
+      "Central": ["Kampala", "Entebbe", "Wakiso"],
+      "Eastern": ["Jinja", "Mbale"],
+      "Western": ["Mbarara"]
+    }
+  },
+  "Azerbaijan": {
+    "tz": "Asia/Baku",
+    "currency": "Azerbaijan",
+    "states": {
+      "Baku": ["Baku"],
+      "Ganja": ["Ganja"],
+      "Sumqayit": ["Sumqayit"]
+    }
+  },
+  "Georgia": {
+    "tz": "Asia/Tbilisi",
+    "currency": "Georgia",
+    "states": {
+      "Tbilisi": ["Tbilisi"],
+      "Adjara": ["Batumi"],
+      "Imereti": ["Kutaisi"]
+    }
+  },
+  "Kazakhstan": {
+    "tz": "Asia/Almaty",
+    "currency": "Kazakhstan",
+    "states": {
+      "Almaty": ["Almaty"],
+      "Astana": ["Astana"],
+      "Shymkent": ["Shymkent"]
+    }
+  },
+  "Uzbekistan": {
+    "tz": "Asia/Tashkent",
+    "currency": "Uzbekistan",
+    "states": {
+      "Tashkent": ["Tashkent"],
+      "Samarkand": ["Samarkand"],
+      "Bukhara": ["Bukhara"]
+    }
+  }
+}
