@@ -7,6 +7,21 @@
                 'placeholder' => __('business.business_name')]); !!}
             </div>
         </div>
+        @if(!empty($business->tenant_uuid))
+        <div class="col-sm-4">
+            <div class="form-group">
+                <label for="pos_tenant_uuid">POS Tenant ID (UUID)</label>
+                <div class="input-group">
+                    <input type="text" id="pos_tenant_uuid" class="form-control" value="{{ $business->tenant_uuid }}" readonly style="font-family: monospace; font-size: 12px;">
+                    <span class="input-group-btn">
+                        <button type="button" class="btn btn-default" title="Copy Tenant ID" onclick="navigator.clipboard && navigator.clipboard.writeText('{{ $business->tenant_uuid }}'); toastr && toastr.success('Tenant ID copied!');">
+                            <i class="fa fa-copy"></i>
+                        </button>
+                    </span>
+                </div>
+            </div>
+        </div>
+        @endif
         <div class="col-sm-4">
             <div class="form-group">
                 {!! Form::label('start_date', __('business.start_date') . ':') !!}

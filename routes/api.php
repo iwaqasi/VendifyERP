@@ -184,6 +184,10 @@ Route::middleware('auth:api')->group(function () {
         Route::get('/v1/locations/transfers', [\App\Http\Controllers\Api\V1\LocationController::class, 'transfers']);
         Route::post('/v1/inventory/adjust', [\App\Http\Controllers\Api\V1\LocationController::class, 'adjustStock']);
         Route::get('/v1/suppliers', [\App\Http\Controllers\Api\V1\LocationController::class, 'suppliers']);
+        Route::post('/v1/purchases', [\App\Http\Controllers\Api\V1\PurchaseApiController::class, 'store']);
+        Route::get('/v1/attendance', [\App\Http\Controllers\Api\V1\AttendanceController::class, 'index']);
+        Route::post('/v1/attendance/clock-in', [\App\Http\Controllers\Api\V1\AttendanceController::class, 'clockIn']);
+        Route::post('/v1/attendance/clock-out', [\App\Http\Controllers\Api\V1\AttendanceController::class, 'clockOut']);
         Route::get('/v1/locations/sales-report', [\App\Http\Controllers\Api\V1\LocationController::class, 'salesReport']);
 
         // --- Audit & Compliance ---
