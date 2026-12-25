@@ -1,10 +1,10 @@
 {
     "app_name": "vendify_pos",
-    "version": "2.2.0",
-    "build_number": "7",
-    "release_date": "2026-12-16 16:39:29",
+    "version": "2.5.6",
+    "build_number": "21",
+    "release_date": "2026-12-25 18:15:00",
     "apk_url": "https://erp.arksoftsolutions.com/download/apk",
     "windows_url": "https://erp.arksoftsolutions.com/download/windows",
     "web_url": "https://erp.arksoftsolutions.com/vendify-pos/",
-    "release_notes": "Vendify POS Release v2.2.0"
+    "release_notes": "Unified Vendify Retail OS + VendifyERP Web POS v2.5.6 (Tenant UUID Auth, Drift WASM SQLite, Purchasing/GRN, Attendance, Vertical Screens)"
 }
