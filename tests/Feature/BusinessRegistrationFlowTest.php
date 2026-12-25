@@ -21,6 +21,48 @@ class BusinessRegistrationFlowTest extends TestCase
         $response->assertSee('Why We Ask About Your Business Type', false);
         $response->assertSee('Human Verification:', false);
         $response->assertSee('company_fax_url', false);
+        $response->assertSee('accept_policies', false);
+        $response->assertSee('/legal/terms', false);
+        $response->assertSee('/legal/privacy', false);
+        $response->assertSee('/legal/program-policy', false);
+    }
+
+    /** @test */
+    public function legal_policy_pages_are_publicly_accessible(): void
+    {
+        $this->get('/legal/terms')->assertStatus(200)->assertSee('Terms &amp; Conditions', false);
+        $this->get('/legal/privacy')->assertStatus(200)->assertSee('Privacy Policy', false);
+        $this->get('/legal/program-policy')->assertStatus(200)->assertSee('Program Policy', false);
+    }
+
+    /** @test */
+    public function registration_requires_accepting_legal_policies(): void
+    {
+        config(['constants.allow_registration' => true]);
+
+        $response = $this->withSession([
+            'register_captcha_sum' => 8,
+            'register_form_loaded_at' => now()->subSeconds(10)->timestamp,
+        ])->post('/business/register', [
+            'name' => 'No Policy Shop',
+            'business_type' => 'retail',
+            'currency_id' => 1,
+            'country' => 'Kuwait',
+            'state' => 'Hawalli',
+            'city' => 'Salmiya',
+            'zip_code' => '22001',
+            'landmark' => 'Block 1',
+            'time_zone' => 'Asia/Kuwait',
+            'first_name' => 'Test',
+            'username' => 'nopolicyuser',
+            'email' => 'nopolicy@example.com',
+            'password' => 'Secret123!',
+            'fy_start_month' => 1,
+            'accounting_method' => 'fifo',
+            'human_verification_answer' => '8',
+        ]);
+
+        $response->assertSessionHasErrors('accept_policies');
     }
 
     /** @test */

@@ -461,6 +461,25 @@
         </div>
     @endif
 
+    @if(!empty($is_register))
+        <div class="col-md-12" style="margin-top: 8px;">
+            <div class="form-group" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px;">
+                <label style="font-weight: 500; margin-bottom: 0; cursor: pointer; display: flex; align-items: flex-start; gap: 8px;">
+                    <input type="checkbox" name="accept_policies" id="accept_policies" value="1" {{ old('accept_policies') ? 'checked' : '' }} required style="margin-top: 3px;">
+                    <span>
+                        I have read and agree to the
+                        <a href="{{ route('legal.terms') }}" target="_blank" rel="noopener" style="color: #0284c7; font-weight: 600;">Terms &amp; Conditions</a>,
+                        <a href="{{ route('legal.privacy') }}" target="_blank" rel="noopener" style="color: #0284c7; font-weight: 600;">Privacy Policy</a>, and
+                        <a href="{{ route('legal.program') }}" target="_blank" rel="noopener" style="color: #0284c7; font-weight: 600;">Program Policy</a>.*
+                    </span>
+                </label>
+                @if ($errors->has('accept_policies'))
+                    <div class="text-danger" style="margin-top: 6px;">{{ $errors->first('accept_policies') }}</div>
+                @endif
+            </div>
+        </div>
+    @endif
+
     @if(config('constants.enable_recaptcha') && filled(config('constants.google_recaptcha_key')) && filled(config('constants.google_recaptcha_secret')) && !empty($is_register))
         <div class="col-md-6">
             <div class="form-group">

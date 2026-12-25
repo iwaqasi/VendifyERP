@@ -77,6 +77,11 @@ include_once 'install_r.php';
 Route::middleware(['setData'])->group(function () {
     Route::get('/', [\App\Http\Controllers\LandingController::class, 'index'])->name('landing');
 
+    // Public Legal & Policy Pages (Terms & Conditions, Privacy Policy, Program Policy)
+    Route::get('/legal/terms', [\App\Http\Controllers\LegalController::class, 'terms'])->name('legal.terms');
+    Route::get('/legal/privacy', [\App\Http\Controllers\LegalController::class, 'privacy'])->name('legal.privacy');
+    Route::get('/legal/program-policy', [\App\Http\Controllers\LegalController::class, 'programPolicy'])->name('legal.program');
+
     Auth::routes();
 
     Route::get('/business/register', [BusinessController::class, 'getRegister'])->name('business.getRegister');

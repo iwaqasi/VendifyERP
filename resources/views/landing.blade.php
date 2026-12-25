@@ -1004,6 +1004,9 @@
                     <a href="{{ route('business.getRegister') }}">Register</a>
                 @endif
                 <a href="/vendify-pos/" target="_blank">VendifyPOS</a>
+                <a href="{{ route('legal.terms') }}">Terms &amp; Conditions</a>
+                <a href="{{ route('legal.privacy') }}">Privacy Policy</a>
+                <a href="{{ route('legal.program') }}">Program Policy</a>
                 <a href="mailto:support@arksoftsolutions.com">Support</a>
             </div>
 

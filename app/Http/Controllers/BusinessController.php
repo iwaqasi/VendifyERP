@@ -197,6 +197,64 @@ class BusinessController extends Controller
     }
 
     /**
+     * Send a Welcome email to the newly registered merchant with their workspace
+     * details, POS Tenant ID, sign-in link, and links to the accepted legal policies.
+     */
+    protected function sendWelcomeEmailToMerchant(Business $business, User $owner, $packageId = null): void
+    {
+        try {
+            if (empty($owner->email)) {
+                return;
+            }
+
+            $planName = 'Free Plan';
+            if (! empty($packageId) && \Illuminate\Support\Facades\Schema::hasTable('packages')) {
+                $pkg = DB::table('packages')->where('id', (int) $packageId)->first(['name', 'price']);
+                if ($pkg) {
+                    $planName = $pkg->name . ((float) $pkg->price <= 0 ? ' (Free)' : (' (' . $pkg->price . ')'));
+                }
+            }
+
+            $ownerName = trim($owner->first_name . ' ' . $owner->last_name) ?: $owner->username;
+            $loginUrl = route('login');
+            $posUrl = url('/vendify-pos/');
+            $termsUrl = route('legal.terms');
+            $privacyUrl = route('legal.privacy');
+            $programUrl = route('legal.program');
+
+            $body = "Hello {$ownerName},\n\n"
+                . "Welcome to VendifyERP! Your merchant account for \"{$business->name}\" has been created successfully.\n\n"
+                . "Your Account Summary\n"
+                . "-----------------------------------------------------------\n"
+                . "Business Name:   {$business->name}\n"
+                . "Business Type:   " . ucfirst((string) ($business->business_type ?: 'retail')) . "\n"
+                . "Selected Plan:   {$planName}\n"
+                . "Username:        {$owner->username}\n"
+                . "POS Tenant ID:   {$business->tenant_uuid}\n\n"
+                . "Next Steps\n"
+                . "-----------------------------------------------------------\n"
+                . "1. Sign in to your ERP dashboard: {$loginUrl}\n"
+                . "2. Launch Vendify Web POS:        {$posUrl}\n"
+                . "   (Use your POS Tenant ID above together with your username/email & password.)\n\n"
+                . "Legal & Program Policies (Accepted upon registration)\n"
+                . "-----------------------------------------------------------\n"
+                . "- Terms & Conditions: {$termsUrl}\n"
+                . "- Privacy Policy:     {$privacyUrl}\n"
+                . "- Program Policy:     {$programUrl}\n\n"
+                . "If you have any questions, reply to this email or contact support@arksoftsolutions.com.\n\n"
+                . "Best regards,\n"
+                . "The VendifyERP Team — Arksoft Solutions\n";
+
+            \Illuminate\Support\Facades\Mail::raw($body, function ($message) use ($owner, $business) {
+                $message->to($owner->email)
+                    ->subject('Welcome to VendifyERP — ' . $business->name);
+            });
+        } catch (\Throwable $e) {
+            \Log::warning('Merchant welcome email failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
      * Handles the registration of a new business and it's owner
      *
      * @return \Illuminate\Http\Response
@@ -246,8 +304,10 @@ class BusinessController extends Controller
                 'password' => 'required|min:4|max:255',
                 'fy_start_month' => 'required',
                 'accounting_method' => 'required',
+                'accept_policies' => 'accepted',
             ],
             [
+                'accept_policies.accepted' => 'You must agree to the Terms & Conditions, Privacy Policy, and Program Policy to create an account.',
                 'name.required' => __('validation.required', ['attribute' => __('business.business_name')]),
                 'currency_id.required' => __('validation.required', ['attribute' => __('business.currency')]),
                 'country.required' => __('validation.required', ['attribute' => __('business.country')]),
@@ -344,25 +404,18 @@ class BusinessController extends Controller
                 $this->moduleUtil->getModuleData('after_business_created', ['business' => $business]);
             }
 
-            // Notify License Administrator / Platform Owner of the new merchant signup
+            // Notify License Administrator / Platform Owner & send Welcome Email to the Merchant
             $package_id = $request->get('package_id', null);
             $this->notifyAdminOfNewMerchant($business, $user, $package_id);
+            $this->sendWelcomeEmailToMerchant($business, $user, $package_id);
 
-            //Process payment information if superadmin is installed & package information is present
-            $is_installed_superadmin = $this->moduleUtil->isSuperadminInstalled();
-            if ($is_installed_superadmin && ! empty($package_id) && (config('app.env') != 'demo')) {
-                $package = \Modules\Superadmin\Entities\Package::find($package_id);
-                if (! empty($package)) {
-                    Auth::login($user);
-                    return redirect()->route('register-pay', ['package_id' => $package_id]);
-                }
-            }
-
-            $output = ['success' => 1,
-                'msg' => __('business.business_created_succesfully'),
+            // Always require the merchant to sign in with their credentials (never auto-login)
+            $output = [
+                'success' => 1,
+                'msg' => __('business.business_created_succesfully') . ' Please check your email for your welcome details and sign in with your credentials.',
             ];
 
-            return redirect('login')->with('status', $output);
+            return redirect()->route('login')->with('status', $output);
         } catch (\Exception $e) {
             DB::rollBack();
             \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
