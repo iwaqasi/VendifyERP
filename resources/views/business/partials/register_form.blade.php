@@ -5,6 +5,95 @@
 
 <fieldset>
 <legend class="text-black">@lang('business.business_details'):</legend>
+
+{{-- Hidden honeypot field to trap automated registration bots --}}
+<div style="position:absolute;left:-9999px;top:-9999px;" aria-hidden="true">
+    <label for="company_fax_url">Company Fax URL</label>
+    <input type="text" name="company_fax_url" id="company_fax_url" value="" tabindex="-1" autocomplete="off">
+</div>
+
+@if(!empty($is_register) && !empty($packages) && $packages->isNotEmpty())
+<div class="col-md-12" style="margin-bottom: 16px;">
+    <div class="form-group">
+        <label style="font-weight: 600; margin-bottom: 8px; display: block;">
+            <i class="fa fa-tags text-primary"></i> Choose Your Plan:*
+        </label>
+        <div class="row">
+            @foreach($packages as $idx => $pkg)
+                @php
+                    $isFree = ((float) ($pkg->price ?? 0)) <= 0;
+                    $isChecked = (!empty($package_id) && (int) $package_id === (int) $pkg->id) || (empty($package_id) && ($isFree || $idx === 0));
+                @endphp
+                <div class="col-sm-4" style="margin-bottom: 10px;">
+                    <label style="display:block; border:1px solid #d1d5db; border-radius:10px; padding:12px; cursor:pointer; background:#f8fafc;">
+                        <input type="radio" name="package_id" value="{{ $pkg->id }}" {{ $isChecked ? 'checked' : '' }} required style="margin-right:6px;">
+                        <strong>{{ $pkg->name }}</strong>
+                        <div style="margin-top:6px; font-size:13px; color:#0f766e; font-weight:600;">
+                            @if($isFree)
+                                Free Plan
+                            @else
+                                {{ number_format((float) $pkg->price, 2) }} / {{ $pkg->interval ?? 'month' }}
+                            @endif
+                        </div>
+                        @if(!empty($pkg->trial_days))
+                            <div style="font-size:11px; color:#64748b;">{{ $pkg->trial_days }} days free trial</div>
+                        @endif
+                    </label>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</div>
+@endif
+
+@if(!empty($is_register))
+<div class="col-md-12" style="margin-bottom: 10px;">
+    <div class="form-group">
+        <label for="business_type" style="font-weight: 600;">
+            What type of business are you dealing in?:*
+            <a href="javascript:void(0);" data-toggle="modal" data-target="#why_business_type_modal" style="margin-left:8px; font-size:12px; font-weight:500; color:#0284c7;">
+                <i class="fa fa-question-circle"></i> Why do we ask this?
+            </a>
+        </label>
+        <div class="input-group">
+            <span class="input-group-addon"><i class="fa fa-store"></i></span>
+            <select name="business_type" id="business_type" class="form-control" required>
+                @foreach(($business_types ?? ['retail' => 'Retail / General Store', 'salon' => 'Salon & Spa', 'clinic' => 'Clinic / Medical', 'repair' => 'Repair Shop', 'restaurant' => 'Restaurant / Cafe', 'wholesale' => 'Wholesale']) as $bKey => $bLabel)
+                    <option value="{{ $bKey }}" {{ old('business_type', 'retail') === $bKey ? 'selected' : '' }}>{{ $bLabel }}</option>
+                @endforeach
+            </select>
+        </div>
+    </div>
+</div>
+
+{{-- Modal explaining why we ask for business type --}}
+<div class="modal fade" id="why_business_type_modal" tabindex="-1" role="dialog" aria-labelledby="whyBusinessTypeLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content" style="border-radius: 12px;">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="whyBusinessTypeLabel">
+                    <i class="fa fa-magic text-primary"></i> Why We Ask About Your Business Type
+                </h4>
+            </div>
+            <div class="modal-body" style="font-size: 14px; line-height: 1.6; color: #334155;">
+                <p>We use your business type to <strong>personalize your Vendify POS experience automatically</strong> from day one:</p>
+                <ul style="padding-left: 18px;">
+                    <li><strong>Retail & Wholesale:</strong> Fast barcode checkout, inventory transfers, bulk price tiers, and thermal receipts.</li>
+                    <li><strong>Salon & Clinic:</strong> Live Appointments Calendar, staff scheduling, and service-based billing.</li>
+                    <li><strong>Repair Shop:</strong> Active Repair Tickets, device tracking, parts + labor billing.</li>
+                    <li><strong>Restaurant & Cafe:</strong> Table management, Dine-in / Takeaway / Delivery, and Kitchen Order Tickets (KOT).</li>
+                </ul>
+                <p style="margin-bottom:0; color:#64748b; font-size:12px;">You can also customize your POS layout anytime later using the built-in Canvas Designer.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal">Got it</button>
+            </div>
+        </div>
+    </div>
+</div>
+@endif
+
 <div class="col-md-12">
     <div class="form-group">
         {!! Form::label('name', __('business.business_name') . ':*' ) !!}
@@ -336,6 +425,23 @@
                 </label>
             </div>
             @include('business.partials.terms_conditions')
+        </div>
+    @endif
+
+    @if(!empty($is_register) && isset($captchaA, $captchaB))
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="human_verification_answer">
+                    <i class="fa fa-shield-alt text-success"></i> Human Verification:* What is <strong>{{ $captchaA }} + {{ $captchaB }}</strong>?
+                </label>
+                <input type="number" name="human_verification_answer" id="human_verification_answer" class="form-control" placeholder="Enter sum" required>
+                @if ($errors->has('human_verification_answer'))
+                    <span class="text-danger">{{ $errors->first('human_verification_answer') }}</span>
+                @endif
+                @if ($errors->has('bot_check'))
+                    <span class="text-danger">{{ $errors->first('bot_check') }}</span>
+                @endif
+            </div>
         </div>
     @endif
 

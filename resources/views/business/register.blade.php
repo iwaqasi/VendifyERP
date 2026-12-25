@@ -35,7 +35,9 @@
                 'files' => true,
             ]) !!}
             @include('business.partials.register_form', ['is_register' => true])
-            {!! Form::hidden('package_id', $package_id) !!}
+            @if(empty($packages) || $packages->isEmpty())
+                {!! Form::hidden('package_id', $package_id) !!}
+            @endif
             {!! Form::close() !!}
             </div>
         </div>

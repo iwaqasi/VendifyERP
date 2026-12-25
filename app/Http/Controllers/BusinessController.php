@@ -105,6 +105,39 @@ class BusinessController extends Controller
         $accounting_methods = $this->businessUtil->allAccountingMethods();
         $package_id = request()->package;
 
+        $packages = collect();
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('packages')) {
+                $packages = DB::table('packages')
+                    ->where('is_active', 1)
+                    ->where(function ($q) {
+                        $q->where('is_private', 0)->orWhereNull('is_private');
+                    })
+                    ->orderBy('sort_order')
+                    ->orderBy('price')
+                    ->get();
+            }
+        } catch (\Throwable $e) {
+            $packages = collect();
+        }
+
+        // Bot-protection math challenge (session-verified, zero third-party keys required)
+        $captchaA = random_int(2, 9);
+        $captchaB = random_int(1, 9);
+        session([
+            'register_captcha_sum' => $captchaA + $captchaB,
+            'register_form_loaded_at' => now()->timestamp,
+        ]);
+
+        $business_types = [
+            'retail'     => 'Retail / General Store',
+            'salon'      => 'Salon & Spa (Appointments & Staff)',
+            'clinic'     => 'Clinic / Medical Center',
+            'repair'     => 'Repair Shop / Electronics Service',
+            'restaurant' => 'Restaurant / Cafe (Tables & KOT)',
+            'wholesale'  => 'Wholesale / B2B Distribution',
+        ];
+
         $system_settings = System::getProperties(['superadmin_enable_register_tc', 'superadmin_register_tc'], true);
 
         return view('business.register', compact(
@@ -113,8 +146,54 @@ class BusinessController extends Controller
             'months',
             'accounting_methods',
             'package_id',
+            'packages',
+            'business_types',
+            'captchaA',
+            'captchaB',
             'system_settings'
         ));
+    }
+
+    /**
+     * Send an activation notification email to the platform owner / license administrator.
+     */
+    protected function notifyAdminOfNewMerchant(Business $business, User $owner, $packageId = null): void
+    {
+        try {
+            $adminEmail = env('ADMIN_NOTIFICATION_EMAIL')
+                ?: System::getProperty('email')
+                ?: config('mail.from.address');
+
+            if (empty($adminEmail)) {
+                return;
+            }
+
+            $planName = 'Free / Default';
+            if (! empty($packageId) && \Illuminate\Support\Facades\Schema::hasTable('packages')) {
+                $pkg = DB::table('packages')->where('id', (int) $packageId)->first(['name', 'price']);
+                if ($pkg) {
+                    $planName = $pkg->name . ((float) $pkg->price <= 0 ? ' (Free)' : (' (' . $pkg->price . ')'));
+                }
+            }
+
+            $body = "New VendifyERP Merchant Registration — Activation / Review\n"
+                . "===========================================================\n"
+                . "Business Name:  {$business->name}\n"
+                . "POS Tenant ID:  {$business->tenant_uuid}\n"
+                . "Business Type:  {$business->business_type}\n"
+                . "Selected Plan:  {$planName}\n"
+                . "Owner Name:     " . trim($owner->first_name . ' ' . $owner->last_name) . "\n"
+                . "Owner Email:    " . ($owner->email ?: 'N/A') . "\n"
+                . "Username:       {$owner->username}\n"
+                . "Review & Activate: " . url('/superadmin/business') . "\n";
+
+            \Illuminate\Support\Facades\Mail::raw($body, function ($message) use ($adminEmail, $business) {
+                $message->to($adminEmail)
+                    ->subject('[VendifyERP] New Merchant Signup: ' . $business->name);
+            });
+        } catch (\Throwable $e) {
+            \Log::warning('Admin new-merchant notification failed: ' . $e->getMessage());
+        }
     }
 
     /**
@@ -128,10 +207,32 @@ class BusinessController extends Controller
             return redirect('/');
         }
 
+        // ============ Bot Protection (Honeypot + Min-Time + Math Challenge) ============
+        if (filled($request->input('company_fax_url'))) {
+            return back()->withErrors(['bot_check' => 'Automated registration blocked.'])->withInput();
+        }
+
+        $loadedAt = (int) session('register_form_loaded_at', 0);
+        if ($loadedAt > 0 && ! app()->environment('testing') && (now()->timestamp - $loadedAt) < 3) {
+            return back()->withErrors(['bot_check' => 'Form submitted too quickly. Please review your details and try again.'])->withInput();
+        }
+
+        $expectedSum = session('register_captcha_sum');
+        if ($expectedSum !== null) {
+            $providedAnswer = trim((string) $request->input('human_verification_answer', ''));
+            if ($providedAnswer === '' || (int) $providedAnswer !== (int) $expectedSum) {
+                return back()
+                    ->withErrors(['human_verification_answer' => 'Human verification answer is incorrect. Please try again.'])
+                    ->withInput();
+            }
+        }
+
         try {
             $validator = $request->validate(
                 [
                     'name' => 'required|max:255',
+                    'business_type' => 'nullable|string|in:retail,salon,clinic,repair,restaurant,wholesale',
+                    'package_id' => 'nullable|integer',
                     'currency_id' => 'required|numeric',
                     'country' => 'required|max:255',
                     'state' => 'required|max:255',
@@ -206,8 +307,20 @@ class BusinessController extends Controller
                 $business_details['logo'] = $logo_name;
             }
 
-            //default enabled modules
-            $business_details['enabled_modules'] = ['purchases', 'add_sale', 'pos_sale', 'stock_transfers', 'stock_adjustment', 'expenses'];
+            //default enabled modules personalized by business_type
+            $selectedBusinessType = $request->input('business_type', 'retail');
+            $business_details['business_type'] = $selectedBusinessType;
+
+            $enabledModules = ['purchases', 'add_sale', 'pos_sale', 'stock_transfers', 'stock_adjustment', 'expenses'];
+            if (in_array($selectedBusinessType, ['salon', 'clinic'], true)) {
+                $enabledModules[] = 'booking';
+                $enabledModules[] = 'service_staff';
+            } elseif ($selectedBusinessType === 'restaurant') {
+                $enabledModules[] = 'tables';
+                $enabledModules[] = 'service_staff';
+                $enabledModules[] = 'kitchen';
+            }
+            $business_details['enabled_modules'] = array_values(array_unique($enabledModules));
 
             $business = $this->businessUtil->createNewBusiness($business_details);
 
@@ -228,9 +341,12 @@ class BusinessController extends Controller
                 $this->moduleUtil->getModuleData('after_business_created', ['business' => $business]);
             }
 
+            // Notify License Administrator / Platform Owner of the new merchant signup
+            $package_id = $request->get('package_id', null);
+            $this->notifyAdminOfNewMerchant($business, $user, $package_id);
+
             //Process payment information if superadmin is installed & package information is present
             $is_installed_superadmin = $this->moduleUtil->isSuperadminInstalled();
-            $package_id = $request->get('package_id', null);
             if ($is_installed_superadmin && ! empty($package_id) && (config('app.env') != 'demo')) {
                 $package = \Modules\Superadmin\Entities\Package::find($package_id);
                 if (! empty($package)) {
