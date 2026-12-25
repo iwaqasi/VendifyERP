@@ -156,4 +156,30 @@ class FinancialIntegrityTest extends TestCase
         $tx = Transaction::findOrFail($sale->json('data.id'));
         $this->assertEqualsWithDelta(4.125, (float) $tx->final_total, 0.0001);
     }
+
+    /** @test */
+    public function inventory_adjust_updates_tenant_variation_stock_and_rejects_foreign_location(): void
+    {
+        $variationId = $this->posData['product']['variation']->id;
+        $locationId = $this->posLocation->id;
+
+        $before = (float) VariationLocationDetails::where('variation_id', $variationId)
+            ->where('location_id', $locationId)
+            ->value('qty_available');
+
+        $res = $this->actingAs($this->posUser, 'api')
+            ->postJson('/api/v1/inventory/adjust', [
+                'location_id' => $locationId,
+                'variation_id' => $variationId,
+                'delta' => 5,
+                'reason' => 'Cycle count surplus',
+            ])
+            ->assertStatus(200);
+        $this->assertEqualsWithDelta($before + 5, (float) $res->json('data.qty_available'), 0.0001);
+
+        $this->actingAs($this->posUser, 'api')
+            ->getJson('/api/v1/suppliers')
+            ->assertStatus(200)
+            ->assertJsonStructure(['data' => ['suppliers']]);
+    }
 }

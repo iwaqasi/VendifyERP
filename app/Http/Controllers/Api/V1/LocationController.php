@@ -328,4 +328,108 @@ class LocationController extends BaseApiController
             'total_available_elsewhere' => $stock->sum('qty_available'),
         ]);
     }
+
+    /**
+     * Adjust stock quantity for a variation at a tenant-owned location.
+     * POST /api/v1/inventory/adjust
+     */
+    public function adjustStock(Request $request): JsonResponse
+    {
+        $request->validate([
+            'location_id' => 'required|integer',
+            'variation_id' => 'required|integer',
+            'delta' => 'required|numeric|not_in:0',
+            'reason' => 'nullable|string|max:255',
+        ]);
+
+        $business_id = $this->getBusinessId($request);
+        $locationId = (int) $request->input('location_id');
+        $variationId = (int) $request->input('variation_id');
+        $delta = round((float) $request->input('delta'), 4);
+
+        $locationOwned = DB::table('business_locations')
+            ->where('id', $locationId)
+            ->where('business_id', $business_id)
+            ->exists();
+        if (! $locationOwned) {
+            return $this->errorResponse('Location not found for this business.', 422);
+        }
+
+        $variation = DB::table('variations')
+            ->join('products', 'variations.product_id', '=', 'products.id')
+            ->where('variations.id', $variationId)
+            ->where('products.business_id', $business_id)
+            ->select('variations.id', 'variations.product_id', 'variations.product_variation_id')
+            ->first();
+        if (! $variation) {
+            return $this->errorResponse('Variation not found for this business.', 422);
+        }
+
+        $newQty = DB::transaction(function () use ($locationId, $variation, $delta) {
+            $existing = DB::table('variation_location_details')
+                ->where('variation_id', $variation->id)
+                ->where('location_id', $locationId)
+                ->lockForUpdate()
+                ->first();
+
+            if ($existing) {
+                $updated = round((float) $existing->qty_available + $delta, 4);
+                DB::table('variation_location_details')
+                    ->where('id', $existing->id)
+                    ->update(['qty_available' => $updated, 'updated_at' => now()]);
+                return $updated;
+            }
+
+            DB::table('variation_location_details')->insert([
+                'product_id' => $variation->product_id,
+                'product_variation_id' => $variation->product_variation_id,
+                'variation_id' => $variation->id,
+                'location_id' => $locationId,
+                'qty_available' => $delta,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            return $delta;
+        });
+
+        return $this->successResponse([
+            'location_id' => $locationId,
+            'variation_id' => $variationId,
+            'delta' => $delta,
+            'qty_available' => $newQty,
+            'reason' => $request->input('reason'),
+        ], 'Stock adjusted successfully');
+    }
+
+    /**
+     * List suppliers for the authenticated business.
+     * GET /api/v1/suppliers
+     */
+    public function suppliers(Request $request): JsonResponse
+    {
+        $business_id = $this->getBusinessId($request);
+        $search = trim((string) $request->input('search', ''));
+
+        $query = DB::table('contacts')
+            ->where('business_id', $business_id)
+            ->whereIn('type', ['supplier', 'both'])
+            ->whereNull('deleted_at');
+
+        if ($search !== '') {
+            $like = "%{$search}%";
+            $query->where(function ($q) use ($like) {
+                $q->where('name', 'like', $like)
+                    ->orWhere('supplier_business_name', 'like', $like)
+                    ->orWhere('mobile', 'like', $like)
+                    ->orWhere('email', 'like', $like);
+            });
+        }
+
+        $suppliers = $query
+            ->orderBy('name')
+            ->limit(200)
+            ->get(['id', 'name', 'supplier_business_name', 'mobile', 'email', 'city', 'country', 'contact_id']);
+
+        return $this->successResponse(['suppliers' => $suppliers]);
+    }
 }
