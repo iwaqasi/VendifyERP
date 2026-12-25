@@ -216,7 +216,7 @@
             @if (!($request->segment(1) == 'business' && $request->segment(2) == 'register'))
                 @if (config('constants.allow_registration'))
                     <span>{{ __('business.not_yet_registered') }}&nbsp;</span>
-                    <a href="{{ route('business.getRegister') }}@if (!empty(request()->lang)) {{ '?lang=' . request()->lang }} @endif">
+                    <a href="{{ route('business.getRegister', array_filter(['lang' => request()->lang])) }}">
                         {{ __('business.register_now') }}
                     </a>
                 @endif

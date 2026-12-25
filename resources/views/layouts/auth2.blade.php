@@ -127,7 +127,7 @@
 
                     @if (!($request->segment(1) == 'business' && $request->segment(2) == 'register'))
                         @if (config('constants.allow_registration'))
-                            <a href="{{ route('business.getRegister') }}@if (!empty(request()->lang)) {{ '?lang=' . request()->lang }} @endif"
+                            <a href="{{ route('business.getRegister', array_filter(['lang' => request()->lang])) }}"
                                 class="btn-outline-sm">
                                 {{ __('business.register') }}
                             </a>
@@ -135,7 +135,7 @@
                     @endif
 
                     @if ($request->segment(1) != 'login')
-                        <a href="{{ action([\App\Http\Controllers\Auth\LoginController::class, 'login']) }}@if (!empty(request()->lang)) {{ '?lang=' . request()->lang }} @endif">
+                        <a href="{{ route('login', array_filter(['lang' => request()->lang])) }}">
                             {{ __('business.sign_in') }}
                         </a>
                     @endif
