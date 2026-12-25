@@ -227,58 +227,61 @@ class BusinessController extends Controller
             }
         }
 
-        try {
-            $validator = $request->validate(
-                [
-                    'name' => 'required|max:255',
-                    'business_type' => 'nullable|string|in:retail,salon,clinic,repair,restaurant,wholesale',
-                    'package_id' => 'nullable|integer',
-                    'currency_id' => 'required|numeric',
-                    'country' => 'required|max:255',
-                    'state' => 'required|max:255',
-                    'city' => 'required|max:255',
-                    'zip_code' => 'required|max:255',
-                    'landmark' => 'required|max:255',
-                    'time_zone' => 'required|max:255',
-                    'surname' => 'max:10',
-                    'email' => 'sometimes|nullable|email|unique:users|max:255',
-                    'first_name' => 'required|max:255',
-                    'username' => 'required|min:4|max:255|unique:users',
-                    'password' => 'required|min:4|max:255',
-                    'fy_start_month' => 'required',
-                    'accounting_method' => 'required',
-                ],
-                [
-                    'name.required' => __('validation.required', ['attribute' => __('business.business_name')]),
-                    'name.currency_id' => __('validation.required', ['attribute' => __('business.currency')]),
-                    'country.required' => __('validation.required', ['attribute' => __('business.country')]),
-                    'state.required' => __('validation.required', ['attribute' => __('business.state')]),
-                    'city.required' => __('validation.required', ['attribute' => __('business.city')]),
-                    'zip_code.required' => __('validation.required', ['attribute' => __('business.zip_code')]),
-                    'landmark.required' => __('validation.required', ['attribute' => __('business.landmark')]),
-                    'time_zone.required' => __('validation.required', ['attribute' => __('business.time_zone')]),
-                    'email.email' => __('validation.email', ['attribute' => __('business.email')]),
-                    'email.email' => __('validation.unique', ['attribute' => __('business.email')]),
-                    'first_name.required' => __('validation.required', ['attribute' => __('business.first_name')]),
-                    'username.required' => __('validation.required', ['attribute' => __('business.username')]),
-                    'username.min' => __('validation.min', ['attribute' => __('business.username')]),
-                    'password.required' => __('validation.required', ['attribute' => __('business.username')]),
-                    'password.min' => __('validation.min', ['attribute' => __('business.username')]),
-                    'fy_start_month.required' => __('validation.required', ['attribute' => __('business.fy_start_month')]),
-                    'accounting_method.required' => __('validation.required', ['attribute' => __('business.accounting_method')]),
-                ]
-            );
+        $request->validate(
+            [
+                'name' => 'required|max:255',
+                'business_type' => 'nullable|string|in:retail,salon,clinic,repair,restaurant,wholesale',
+                'package_id' => 'nullable|integer',
+                'currency_id' => 'required|numeric',
+                'country' => 'required|max:255',
+                'state' => 'required|max:255',
+                'city' => 'required|max:255',
+                'zip_code' => 'required|max:255',
+                'landmark' => 'required|max:255',
+                'time_zone' => 'required|max:255',
+                'surname' => 'max:10',
+                'email' => 'sometimes|nullable|email|unique:users|max:255',
+                'first_name' => 'required|max:255',
+                'username' => 'required|min:4|max:255|unique:users',
+                'password' => 'required|min:4|max:255',
+                'fy_start_month' => 'required',
+                'accounting_method' => 'required',
+            ],
+            [
+                'name.required' => __('validation.required', ['attribute' => __('business.business_name')]),
+                'currency_id.required' => __('validation.required', ['attribute' => __('business.currency')]),
+                'country.required' => __('validation.required', ['attribute' => __('business.country')]),
+                'state.required' => __('validation.required', ['attribute' => __('business.state')]),
+                'city.required' => __('validation.required', ['attribute' => __('business.city')]),
+                'zip_code.required' => __('validation.required', ['attribute' => __('business.zip_code')]),
+                'landmark.required' => __('validation.required', ['attribute' => __('business.landmark')]),
+                'time_zone.required' => __('validation.required', ['attribute' => __('business.time_zone')]),
+                'email.email' => __('validation.email', ['attribute' => __('business.email')]),
+                'email.unique' => __('validation.unique', ['attribute' => __('business.email')]),
+                'first_name.required' => __('validation.required', ['attribute' => __('business.first_name')]),
+                'username.required' => __('validation.required', ['attribute' => __('business.username')]),
+                'username.min' => __('validation.min', ['attribute' => __('business.username')]),
+                'password.required' => __('validation.required', ['attribute' => __('business.password')]),
+                'password.min' => __('validation.min', ['attribute' => __('business.password')]),
+                'fy_start_month.required' => __('validation.required', ['attribute' => __('business.fy_start_month')]),
+                'accounting_method.required' => __('validation.required', ['attribute' => __('business.accounting_method')]),
+            ]
+        );
 
-            if (config('constants.enable_recaptcha')) {
-                $recaptcha_validator = Validator::make($request->all(), [
-                    'g-recaptcha-response' => ['required', new \App\Rules\ReCaptcha]
-                ]);
-                if ($recaptcha_validator->fails()) {
-                    return back()->withErrors($recaptcha_validator)->withInput();
-                }
+        if (
+            config('constants.enable_recaptcha')
+            && filled(config('constants.google_recaptcha_key'))
+            && filled(config('constants.google_recaptcha_secret'))
+        ) {
+            $recaptcha_validator = Validator::make($request->all(), [
+                'g-recaptcha-response' => ['required', new \App\Rules\ReCaptcha]
+            ]);
+            if ($recaptcha_validator->fails()) {
+                return back()->withErrors($recaptcha_validator)->withInput();
             }
+        }
 
-
+        try {
             DB::beginTransaction();
 
             //Create owner.

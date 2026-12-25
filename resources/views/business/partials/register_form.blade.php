@@ -461,7 +461,7 @@
         </div>
     @endif
 
-    @if(config('constants.enable_recaptcha') && !empty($is_register))
+    @if(config('constants.enable_recaptcha') && filled(config('constants.google_recaptcha_key')) && filled(config('constants.google_recaptcha_secret')) && !empty($is_register))
         <div class="col-md-6">
             <div class="form-group">
                 <div id="recaptcha-container"></div>
@@ -473,7 +473,7 @@
     @endif
 <div class="clearfix"></div>
 </fieldset>
-@if(config('constants.enable_recaptcha') && !empty($is_register))
+@if(config('constants.enable_recaptcha') && filled(config('constants.google_recaptcha_key')) && filled(config('constants.google_recaptcha_secret')) && !empty($is_register))
     <script>
         window.RECAPTCHA_SITE_KEY = "{{ config('constants.google_recaptcha_key') }}";
     </script>

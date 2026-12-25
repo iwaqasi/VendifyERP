@@ -28,6 +28,20 @@
                             @lang('business.register_and_get_started_in_minutes')
                       </h2>
                 </div>
+            @if ($errors->any())
+                <div class="alert alert-danger" style="margin: 0 15px 15px; border-radius: 8px;">
+                    <strong><i class="fa fa-exclamation-triangle"></i> Please fix the following issues:</strong>
+                    <ul style="margin: 6px 0 0; padding-left: 20px;">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @elseif (session('status') && empty(session('status.success')))
+                <div class="alert alert-danger" style="margin: 0 15px 15px; border-radius: 8px;">
+                    <i class="fa fa-exclamation-triangle"></i> {{ session('status.msg') }}
+                </div>
+            @endif
             {!! Form::open([
                 'url' => route('business.postRegister'),
                 'method' => 'post',

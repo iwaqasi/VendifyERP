@@ -27,7 +27,7 @@
 
 <body class="pace-done">
     @inject('request', 'Illuminate\Http\Request')
-    @if (session('status') && session('status.success'))
+    @if (session('status'))
         <input type="hidden" id="status_span" data-status="{{ session('status.success') }}"
             data-msg="{{ session('status.msg') }}">
     @endif
